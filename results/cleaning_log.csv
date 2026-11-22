@@ -1,0 +1,60 @@
+step,column,change,count,rows_after
+load_raw,,rows loaded,361264,361264
+decimals_to_float,,no change,0,361264
+blanks_to_missing,time,values set to missing,156059,361264
+blanks_to_missing,time_of_day,values set to missing,157923,361264
+blanks_to_missing,runway,values set to missing,88870,361264
+blanks_to_missing,state,values set to missing,49112,361264
+blanks_to_missing,faaregion,values set to missing,49112,361264
+blanks_to_missing,location,values set to missing,313872,361264
+blanks_to_missing,enroute_state,values set to missing,355064,361264
+blanks_to_missing,opid,values set to missing,1,361264
+blanks_to_missing,reg,values set to missing,137814,361264
+blanks_to_missing,flt,values set to missing,186591,361264
+blanks_to_missing,ama,values set to missing,104274,361264
+blanks_to_missing,amo,values set to missing,140349,361264
+blanks_to_missing,ema,values set to missing,119814,361264
+blanks_to_missing,emo,values set to missing,134948,361264
+blanks_to_missing,ac_class,values set to missing,102427,361264
+blanks_to_missing,ac_mass,values set to missing,102576,361264
+blanks_to_missing,type_eng,values set to missing,102897,361264
+blanks_to_missing,num_engs,values set to missing,102875,361264
+blanks_to_missing,eng_1_pos,values set to missing,102900,361264
+blanks_to_missing,eng_2_pos,values set to missing,120230,361264
+blanks_to_missing,eng_3_pos,values set to missing,347521,361264
+blanks_to_missing,eng_4_pos,values set to missing,357579,361264
+blanks_to_missing,phase_of_flight,values set to missing,143206,361264
+blanks_to_missing,sky,values set to missing,194024,361264
+blanks_to_missing,precipitation,values set to missing,202462,361264
+blanks_to_missing,damage_level,values set to missing,127790,361264
+blanks_to_missing,other_specify,values set to missing,310182,361264
+blanks_to_missing,effect,values set to missing,187450,361264
+blanks_to_missing,effect_other,values set to missing,358395,361264
+blanks_to_missing,bird_band_number,values set to missing,360452,361264
+blanks_to_missing,remarks,values set to missing,24978,361264
+blanks_to_missing,num_seen,values set to missing,246460,361264
+blanks_to_missing,num_struck,values set to missing,761,361264
+blanks_to_missing,size,values set to missing,43209,361264
+blanks_to_missing,comments,values set to missing,127755,361264
+blanks_to_missing,person,values set to missing,21087,361264
+drop_empty_and_constant_columns,airport_latitude,column dropped (non-missing values lost),0,361264
+drop_empty_and_constant_columns,airport_longitude,column dropped (non-missing values lost),0,361264
+drop_empty_and_constant_columns,incident_latitude,column dropped (non-missing values lost),0,361264
+drop_empty_and_constant_columns,incident_longitude,column dropped (non-missing values lost),0,361264
+drop_empty_and_constant_columns,reported_name,column dropped (non-missing values lost),361264,361264
+drop_empty_and_constant_columns,reported_title,column dropped (non-missing values lost),361264,361264
+drop_empty_and_constant_columns,transfer,column dropped (non-missing values lost),361264,361264
+unknown_codes_to_missing,airport_id,values set to missing,49035,361264
+unknown_codes_to_missing,airport,values set to missing,49035,361264
+unknown_codes_to_missing,opid,values set to missing,101650,361264
+unknown_codes_to_missing,operator,values set to missing,101650,361264
+unknown_codes_to_missing,aircraft,values set to missing,101975,361264
+unknown_codes_to_missing,phase_of_flight,values set to missing,7,361264
+unknown_codes_to_missing,warned,values set to missing,226178,361264
+drop_duplicate_strikes,(all),rows dropped,8,361256
+codes_to_integers,,no change,0,361256
+add_hour,hour,column added (non-missing values),205204,361256
+label_damage_levels,,no change,0,361256
+apply_ordered_categories,,no change,0,361256
+add_species_known,species_known,column added (non-missing values),361256,361256
+remove_implausible_values,speed,values set to missing,1,361256
