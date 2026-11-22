@@ -71,16 +71,21 @@ def test_add_hour():
     assert result["hour"].tolist() == [9, 23, 0, pd.NA]
 
 
-def test_damage_levels_are_labelled_and_ordered():
+def test_damage_levels_are_labelled_and_unordered():
     df = pd.DataFrame({"damage_level": ["N", "M?", "M", "S", "D", None]})
-    damage_levels = {"damage_level": ["none", "uncertain", "minor", "substantial", "destroyed"]}
-    result = apply_ordered_categories(label_damage_levels(df), ordered_categories=damage_levels)
-    damage = result["damage_level"]
-    assert damage.tolist()[:5] == ["none", "uncertain", "minor", "substantial", "destroyed"]
+    damage = label_damage_levels(df)["damage_level"]
+    assert damage.tolist()[:5] == ["none", "undetermined", "minor", "substantial", "destroyed"]
     assert damage.isna().iloc[5]
-    # Ordered from none to destroyed, with "uncertain" between none and minor
-    assert damage.cat.ordered
-    assert damage.cat.codes.tolist()[:5] == [0, 1, 2, 3, 4]
+    # "undetermined" means damaged with unknown extent, so the levels must not be ordered
+    assert not damage.cat.ordered
+    assert damage.cat.categories.tolist() == ["none", "minor", "substantial", "destroyed", "undetermined"]
+
+
+def test_size_is_ordered():
+    df = pd.DataFrame({"size": ["Large", "Small", None]})
+    size = apply_ordered_categories(df, ordered_categories={"size": ["Small", "Medium", "Large"]})["size"]
+    assert size.cat.ordered
+    assert size.cat.codes.tolist() == [2, 0, -1]
 
 
 def test_add_species_known():

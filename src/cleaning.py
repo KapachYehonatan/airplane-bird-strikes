@@ -33,12 +33,12 @@ UNKNOWN_CODES = {
 # Numeric codes stored as text (see read_me.xls)
 INTEGER_CODE_COLS = ["ac_mass", "num_engs"]
 
-# Damage codes from read_me.xls; "M?" (uncertain) is kept as its own level
-DAMAGE_LABELS = {"N": "none", "M?": "uncertain", "M": "minor", "S": "substantial", "D": "destroyed"}
+# Damage codes from read_me.xls. "M?" means the aircraft WAS damaged but the extent is unknown,
+# so it has no place on the severity scale: damage_level is kept unordered, "undetermined" last.
+DAMAGE_LABELS = {"N": "none", "M": "minor", "S": "substantial", "D": "destroyed", "M?": "undetermined"}
 
 COUNT_RANGES = ["1", "2-10", "11-100", "More than 100"]
 ORDERED_CATEGORIES = {
-    "damage_level": ["none", "uncertain", "minor", "substantial", "destroyed"],
     "size": ["Small", "Medium", "Large"],
     "num_seen": COUNT_RANGES,
     "num_struck": COUNT_RANGES,
@@ -158,17 +158,18 @@ def add_hour(df):
 
 
 def label_damage_levels(df, damage_labels=DAMAGE_LABELS):
-    """Replace damage codes (N, M?, M, S, D) with readable labels.
+    """Replace damage codes (N, M, S, D, M?) with readable labels, as an unordered categorical.
 
     Args:
         df: Strike dataframe.
-        damage_labels: Mapping of FAA damage code to label.
+        damage_labels: Mapping of FAA damage code to label; its order sets the category order.
 
     Returns:
-        Dataframe with labelled `damage_level`.
+        Dataframe with labelled categorical `damage_level`.
     """
     df = df.copy()
-    df["damage_level"] = df["damage_level"].map(damage_labels)
+    labels = df["damage_level"].map(damage_labels)
+    df["damage_level"] = pd.Categorical(labels, categories=list(damage_labels.values()))
     return df
 
 

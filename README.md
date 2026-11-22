@@ -8,7 +8,7 @@ and wildlife in the US from 1990 to 2026. It ranks airports fairly by risk, find
 and cost, tests two natural experiments, and forecasts monthly strikes so airports can plan
 wildlife-control staffing.
 
-> Status: project setup done. The data pipeline works; the analysis is in progress.
+> Status: data pipeline and EDA done. The models are next.
 
 ## Data
 
@@ -27,6 +27,17 @@ First look at the strike table (`STRIKE_REPORTS`, snapshot of 19 Nov 2026):
 - Reporting is voluntary and has changed over time, so raw counts show reporting effort as well as risk.
 
 The column definitions are in `data/raw/read_me.xls`, which ships with the download.
+
+## EDA findings so far
+
+From [02_eda_reporting_bias](notebooks/02_eda_reporting_bias.ipynb) (1990–2025) and [03_eda_risk_patterns](notebooks/03_eda_risk_patterns.ipynb) (2016–2025):
+
+- **Reporting, not risk, drives the long-term growth.** All reports grew about 9.7x since the early 1990s, but reports with damage grew only about 2.3x. Reporting has moved from pilots to airport staff and carcass finds.
+- **Damage severity coding changed around 2016.** Since 2017, about 80% of damaging reports have *undetermined* severity, so the models use *any damage* (yes/no).
+- **When:** strikes peak from July to October, but *damaging* strikes peak during the spring and autumn migrations (April and October).
+- **Where in the flight:** about a third of strikes happen on the runway (take-off or landing roll), and 58% of airborne strikes are at or below 1,000 ft. Airborne strikes are about twice as likely to cause damage as ground strikes.
+- **What:** small birds are struck most often, while vultures, Canada geese, raptors and deer cause most of the damage. The damage share is 2.9% for small animals, 19% for medium and 43% for large.
+- **Cost:** repair cost is known for under 1% of strikes, and the top 1% of costed strikes account for 48% of all repair cost.
 
 ## Analysis plan
 
