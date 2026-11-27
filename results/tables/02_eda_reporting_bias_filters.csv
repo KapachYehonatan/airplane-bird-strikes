@@ -1,5 +1,5 @@
 reason,rows_before,rows_after,rows_dropped
-Complete years only: drop partial 2026,361256,343568,17688
-Section 3: damage level known,343568,222456,121112
-Section 3: damaging reports,343568,21826,321742
-Section 7: 2016-2025 window,343568,172623,170945
+Holdout: drop incident years 2024 onward,361256,296741,64515
+Section 3: damage level known,296741,192697,104044
+Section 3: damaging reports,296741,20098,276643
+Section 7: 2016-2023 window,296741,125796,170945

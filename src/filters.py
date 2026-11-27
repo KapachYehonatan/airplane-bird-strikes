@@ -21,3 +21,22 @@ def filter_rows(df, keep_mask, reason, filter_log):
         "rows_dropped": int((~keep_mask).sum()),
     })
     return df[keep_mask]
+
+
+# Final holdout: these incident years stay out of all analysis until each question's final confirmation
+HOLDOUT_START_YEAR = 2024
+
+
+def drop_holdout(df, filter_log, year_col="incident_year"):
+    """Remove the holdout years (2024 onward) and log how many rows were dropped.
+
+    Args:
+        df: Dataframe with a year column.
+        filter_log: List that receives one dict per filter call.
+        year_col: Name of the year column.
+
+    Returns:
+        The rows from before the holdout.
+    """
+    return filter_rows(df, df[year_col] < HOLDOUT_START_YEAR,
+                       f"Holdout: drop incident years {HOLDOUT_START_YEAR} onward", filter_log)

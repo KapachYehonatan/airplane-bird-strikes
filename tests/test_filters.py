@@ -2,7 +2,7 @@
 import pandas as pd
 import pytest
 
-from src.filters import filter_rows
+from src.filters import drop_holdout, filter_rows
 from src.proportions import share_with_ci
 
 
@@ -19,6 +19,14 @@ def test_filter_rows_treats_missing_mask_as_drop():
     filter_log = []
     result = filter_rows(df, df["height"].notna() & (df["height"] > 0), "known height", filter_log)
     assert result["raw_row_id"].tolist() == [0]
+
+
+def test_drop_holdout_removes_2024_onward():
+    df = pd.DataFrame({"raw_row_id": [0, 1, 2, 3], "incident_year": [2016, 2023, 2024, 2026]})
+    filter_log = []
+    result = drop_holdout(df, filter_log)
+    assert result["raw_row_id"].tolist() == [0, 1]
+    assert filter_log[0]["rows_dropped"] == 2
 
 
 def test_share_with_ci():

@@ -1,13 +1,14 @@
 reason,rows_before,rows_after,rows_dropped
-Window 2016-2025 (last 10 complete years),361256,172623,188633
-Section 2/5: species identified,172623,114314,58309
-Section 3: hour known,172623,122719,49904
-Section 3: light condition known,172623,88707,83916
-Section 4: phase of flight known,172623,94786,77837
-Section 4: airborne strikes with known height,94786,39393,55393
-Section 4: phase and damage known,94786,79758,15028
-"Section 4: airborne, height and damage known",39393,37058,2335
-Section 5: bird size and damage known,172623,78256,94367
-Section 6: airport known,172623,145945,26678
-Section 7: damage level known,172623,101765,70858
-Section 7: repair cost reported,172623,1468,171155
+Holdout: drop incident years 2024 onward,361256,296741,64515
+Window 2016-2023 (years before the holdout),296741,125796,170945
+Section 2/5: species identified,125796,84727,41069
+Section 3: hour known,125796,95674,30122
+Section 3: light condition known,125796,63801,61995
+Section 4: phase of flight known,125796,69059,56737
+Section 4: airborne strikes with known height,69059,29247,39812
+Section 4: phase and damage known,69059,57738,11321
+"Section 4: airborne, height and damage known",29247,27414,1833
+Section 5: bird size and damage known,125796,57329,68467
+Section 6: airport known,125796,108132,17664
+Section 7: damage level known,125796,72006,53790
+Section 7: repair cost reported,125796,1185,124611

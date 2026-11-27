@@ -20,10 +20,13 @@ wildlife-control staffing.
 | NOAA weather (optional) | Weather on strike days | to do |
 | Species body-mass lookup (e.g. AVONET) | Explains damage severity | to do |
 
-First look at the strike table (`STRIKE_REPORTS`, snapshot of 19 Nov 2026):
-- 361,264 reports × 103 columns, 2,811 airports, 974 species.
-- Reporting grows steadily: 11.6k strikes in 2020 (COVID), 24.5k in 2025. 2026 is a partial year.
-- Messy in realistic ways: `HEIGHT` is missing in 51% of reports, `SPEED` in 69% and repair cost in 98.5%.
+**Holdout:** the strike table (`STRIKE_REPORTS`, snapshot of 19 Nov 2026) has 361,264 reports × 103 columns from
+1990 to November 2026. Incident years 2024–2026 are held out for final confirmation, so all analysis below uses 1990–2023.
+
+First look at 1990–2023:
+- 296,745 reports, 2,647 airports, 906 species.
+- Reporting grows steadily: from 2.1k reports in 1990 to 19.6k in 2023, with a dip to 11.6k in 2020 (COVID).
+- Messy in realistic ways: `HEIGHT` is missing in 49% of reports, `SPEED` in 68% and repair cost in 98.3%.
   Missing values are often blank strings (for example, `DAMAGE_LEVEL` is `''` in 35% of rows).
 - Reporting is voluntary and has changed over time, so raw counts show reporting effort as well as risk.
 
@@ -31,14 +34,14 @@ The column definitions are in `data/raw/read_me.xls`, which ships with the downl
 
 ## EDA findings so far
 
-From [02_eda_reporting_bias](notebooks/02_eda_reporting_bias.ipynb) (1990–2025) and [03_eda_risk_patterns](notebooks/03_eda_risk_patterns.ipynb) (2016–2025):
+From [02_eda_reporting_bias](notebooks/02_eda_reporting_bias.ipynb) (1990–2023) and [03_eda_risk_patterns](notebooks/03_eda_risk_patterns.ipynb) (2016–2023):
 
-- **Reporting, not risk, drives the long-term growth.** All reports grew about 9.7x since the early 1990s, but reports with damage grew only about 2.3x. Reporting has moved from pilots to airport staff and carcass finds.
-- **Damage severity coding changed around 2016.** Since 2017, about 80% of damaging reports have *undetermined* severity, so the models use *any damage* (yes/no).
+- **Reporting, not risk, drives the long-term growth.** All reports grew about 7.8x since the early 1990s, but reports with damage grew only about 1.8x. Reporting has moved from pilots to airport staff and carcass finds.
+- **Damage severity coding changed around 2016.** Since 2017, 74–85% of damaging reports have *undetermined* severity, so the models use *any damage* (yes/no).
 - **When:** strikes peak from July to October, but *damaging* strikes peak during the spring and autumn migrations (April and October).
-- **Where in the flight:** about a third of strikes happen on the runway (take-off or landing roll), and 58% of airborne strikes are at or below 1,000 ft. Airborne strikes are about twice as likely to cause damage as ground strikes.
-- **What:** small birds are struck most often, while vultures, Canada geese, raptors and deer cause most of the damage. The damage share is 2.9% for small animals, 19% for medium and 43% for large.
-- **Cost:** repair cost is known for under 1% of strikes, and the top 1% of costed strikes account for 48% of all repair cost.
+- **Where in the flight:** about a third of strikes happen on the runway (take-off or landing roll), and 59% of airborne strikes are at or below 1,000 ft. Airborne strikes are about twice as likely to cause damage as ground strikes.
+- **What:** small birds are struck most often, while vultures, Canada geese, raptors and deer cause most of the damage. The damage share is 3.0% for small animals, 19% for medium and 44% for large.
+- **Cost:** repair cost is known for under 1% of strikes, and the top 1% of costed strikes account for 49% of all repair cost.
 
 ## Analysis plan
 
