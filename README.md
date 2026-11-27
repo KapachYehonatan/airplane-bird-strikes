@@ -8,7 +8,7 @@ and wildlife in the US from 1990 to 2026. It ranks airports fairly by risk, find
 and cost, tests two natural experiments, and forecasts monthly strikes so airports can plan
 wildlife-control staffing.
 
-> Status: data pipeline, EDA and the airport ranking model are done. The damage and cost models, quasi-experiments and dashboard are next.
+> Status: data pipeline and EDA done. The models are next, starting with the airport ranking.
 
 ## Data
 
@@ -40,28 +40,10 @@ From [02_eda_reporting_bias](notebooks/02_eda_reporting_bias.ipynb) (1990–2025
 - **What:** small birds are struck most often, while vultures, Canada geese, raptors and deer cause most of the damage. The damage share is 2.9% for small animals, 19% for medium and 43% for large.
 - **Cost:** repair cost is known for under 1% of strikes, and the top 1% of costed strikes account for 48% of all repair cost.
 
-## Airport ranking
-
-From [04_airport_ranking](notebooks/04_airport_ranking.ipynb) (492 contiguous-US towered airports, 2016–2025):
-
-- **Model:** the *strike-rate mixed model*, a negative binomial mixed model of strikes per operation with three covariates.
-  - **Between airports:** local-traffic share and migratory flyway.
-  - **Over time:** the yearly change in an airport's air-carrier share.
-  - **National level:** a random walk with no trend.
-  - **How it was chosen:** covariates by cross-validated selection; the model structure by a sequential search with rolling-origin CV. The full record is in [results/analysis_log.md](results/analysis_log.md).
-- **Quality, 1 year ahead** (rolling-origin CV: fit 2016..T, forecast T+1, for test years 2020–2023):
-  - R² (deviance) 0.871, airport rank correlation 0.889, calibration 0.998.
-  - 95% intervals contain the outcome for 93.6% of airport-years, evenly across airport sizes.
-- **Benchmarks:**
-  - It beats a naive last-year-rate forecast on every metric. The interval score is 15% lower, which is borderline significant after Holm correction (p = 0.052).
-  - It ties a LightGBM model (no significant difference) while staying interpretable.
-- **Highest strike rate per flight:** Southwest Florida (RSW), Kansas City (MCI), Sacramento (SMF), Memphis (MEM) and Cincinnati (CVG), at 13.6–15.7 strikes per 10,000 operations. The median airport has 1.5.
-- **Peer benchmark:** 178 airports have a credibly higher rate than similar airports. The largest ratios are Tweed-New Haven (11×), Quad City (7.4×) and Phoenix-Mesa (7×).
-
 ## Analysis plan
 
 1. **EDA and data quality:** seasonality, time of day, altitude profile and top species, with an open look at reporting bias.
-2. **Fair airport ranking:** ✅ done, as a negative binomial mixed model with partial pooling (see above).
+2. **Fair airport ranking:** strikes per operation, ranked so that small airports with few flights don't top the list, plus a 1-year-ahead forecast. The model is built up step by step from a baseline.
 3. **What causes damage?** A logistic regression of P(damage) on species mass, flight phase, altitude, engine count and aircraft type, reported as odds ratios with confidence intervals.
 4. **Cost modeling:** repair costs are heavy-tailed, so a log-normal or Tweedie model, used to estimate expected annual loss per airport.
 5. **Quasi-experiments:**
@@ -85,14 +67,14 @@ bird-strike-risk/
 ├── notebooks/          # numbered analysis notebooks
 ├── src/                # reusable code (download, cleaning, models, plots)
 ├── results/            # figures and tables
-├── tests/              # tests for cleaning, traffic loading, the airport-year table and model helpers
+├── tests/              # tests for cleaning, row filters and traffic loading
 ├── requirements.txt
 └── README.md
 ```
 
 ## Setup
 
-The project runs in its own virtual environment, because PyMC needs newer numpy than many global setups:
+The project runs in its own virtual environment:
 
 ```bash
 python -m venv .venv
@@ -109,7 +91,7 @@ Two inputs are downloaded by hand:
 - **ATADS traffic:** from https://aspm.faa.gov/opsnet/sys/Airport.asp, choose Standard Report, calendar Years 2016–2025, group by Airport + Date, no airport selected (= all), No Filters, MS Excel output. Save it as `data/raw/atads_airport_operations.xls`.
 - **OurAirports list:** https://davidmegginson.github.io/ourairports-data/airports.csv, saved as `data/raw/ourairports/airports.csv`.
 
-Run the notebooks with the `bird-strike-risk` kernel. Notebook 04 fits the PyMC model five times (four cross-validation folds and the final fit), which takes about 15 minutes.
+Run the notebooks with the `bird-strike-risk` kernel.
 
 **Cleaning** ([src/cleaning.py](src/cleaning.py)) fixes how the data is stored: types, blank strings and "unknown" codes
 become missing, duplicates and empty or redacted columns are removed, and physically impossible values are set to missing.
