@@ -104,7 +104,7 @@
   3. EB estimates: $\hat k$ 0.73–0.79 (SD of $\theta$ ≈ 1.13); $\hat\psi$ falls from 23.1 (T = 2018) to 11.6 (T = 2022);
      median weight on the airport's own history 0.98 (10–90%: 0.94–1.02).
      Last fold (fit 2016–2022), bootstrap over airports (B = 200, all converged): $\hat k$ 0.791 [0.732, 0.846],
-     SD of $	heta$ 1.124 [1.087, 1.169], $\hat\psi$ 11.6 [9.8, 13.8].
+     SD of $\theta$ 1.124 [1.087, 1.169], $\hat\psi$ 11.6 [9.8, 13.8].
 - **Answer:** EB forecasts clearly better than both references (13% better than naive, CI entirely above δ = 3%) with
   near-nominal intervals. Success criterion: (a) met; (b) narrowly not met (smallest-airport quartile coverage 0.921);
   EB under-forecasts by 5%.
