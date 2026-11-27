@@ -97,11 +97,16 @@ Define the CV, metric, comparison test and δ with `/start-data-project` before 
   ($	heta_i \sim \mathrm{Gamma}(k, k)$, $y_{it} \mid 	heta_i \sim \mathrm{NB}(	heta_i r_t n_{it}, \psi)$, national level held at $r_T$):
   CRPS 4.897 [4.319, 5.569], −13.2% [−17.5, −8.6] vs naive (Holm p < 0.0002); coverage 0.933 [0.921, 0.943];
   calibration 1.054; R² (deviance) 0.862. (log: 2026-11-27 Step 1)
-- **Known weaknesses (from Step 1, before diagnostics):** under-forecasts by 5% (worst 2021: 1.159); coverage 0.921
-  in the smallest-airport quartile (success criterion b narrowly not met).
+- **Known weaknesses** (log: 2026-11-27 Diagnostics, ranked by share of out-of-fold deviance):
+  1. Airport drift (8.2%): a constant airport effect misses recent movement; shorter training windows forecast better.
+  2. National level (2.0%): under-forecasts by 5.4% (2021: +16% after the crude 2020 rate); no drift term.
+  3. Variance shape: intervals too narrow for mid-sized forecasts (95% coverage 0.88–0.90 in deciles 6–8), too wide
+     for the largest; smallest-airport quartile coverage 0.921.
+  4. Island airports (Hawaii, territories): 95% coverage 0.77–0.86, small share of the loss.
+  - Headroom: LightGBM on the same folds is only 4.1% better in deviance (CI includes 0); covariates add ≤ 0.7% each.
 - **Code:** Step 1 scripts as run are archived in `results/step_runs/`; consolidate into `src/` and a notebook when the
   model search ends.
-- **Next step:** `diagnose-model` on EB.
+- **Next step:** `next-step` (fix the top failure or stop).
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,

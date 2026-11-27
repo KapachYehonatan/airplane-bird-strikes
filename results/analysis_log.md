@@ -109,3 +109,36 @@
   near-nominal intervals. Success criterion: (a) met; (b) narrowly not met (smallest-airport quartile coverage 0.921);
   EB under-forecasts by 5%.
 - **Decision:** the user adopted EB as the current best (2026-11-27); next `diagnose-model` on EB.
+
+## 2026-11-27 Diagnostics (exploratory): EB
+- **Data:** Step 1 out-of-fold predictions (5 folds, test years 2019–2023, 2,580 airport-years) recomputed with the
+  same $(k, \psi)$ (CRPS 4.897, identical to Step 1); 15 EB refits with shorter training windows (test years
+  2021–2023); a LightGBM benchmark on the same folds. Holdout not used.
+- **Headroom:**
+  - CRPS: EB 4.897; EB's own expected CRPS 4.623. Floor if the mean were known: 4.210 with NB($\hat\psi$) year noise,
+    2.086 with Poisson noise. The NB floor is too high, because $\hat\psi$ absorbs airport drift (finding 1).
+  - Flexible benchmark (LightGBM, Poisson, airport history + traffic mix + location, 100 rounds, seed 42): deviance
+    3.650 vs EB 3.805, −0.155 [−0.339, 0.013] (−4.1%), calibration 0.984 vs 1.054. The features add little beyond
+    what fixing the failures below can give.
+- **Findings (ranked by share of the out-of-fold deviance they explain, one term at a time on log(forecast) as offset):**
+  1. **Airport drift (8.2%).** Last year's deviation from the airport's long-run estimate predicts the miss:
+     1.219 [1.182, 1.258] per SD; observed/forecast runs from 0.83 to 1.30 across its quintiles. Shorter training
+     windows beat the full history in all three test years (2021: 5.093 at 2 years vs 5.255 at 5; 2022: 4.960 at 4 vs
+     5.112 at 6; 2023: 5.599 at 5 vs 5.741 at 7), and $\hat\psi$ halves (23.1 → 11.6) as the window lengthens. Train
+     deviance rises with the window (1.36 → 2.23) while CV deviance stays 3.2–4.3: a constant airport effect is a
+     bias, not a variance problem → **time-varying airport effect** (down-weight old years or an airport random walk).
+  2. **National level (2.0%).** Under-forecast by 5.4% overall; log(obs/forecast) by test year 0.026, −0.024,
+     0.148, 0.026, 0.074. The 2021 miss follows the crude 2020 rate (crude −11% vs mix-adjusted −2% in the EDA)
+     → **national time term**: drift and/or a mix-adjusted level instead of the crude rate.
+  3. **Variance shape.** Calibration slope 0.996 [0.972, 1.020] (means fine), but squared error / predictive
+     variance is 1.4–2.4 in forecast deciles 1–8 and 0.70 in the top decile. 95% coverage 0.876–0.895 in deciles 6–8,
+     0.981 in the top decile; 50% intervals cover 0.57; PIT: 5.7% above 0.975 (ideal 2.5%), 3.3% below 0.025. Part of
+     the mid-size excess is likely drift (finding 1) → **dispersion model** (variance ∝ mean^p or size-dependent ψ),
+     re-check after fixing drift.
+  4. **Island airports.** 95% coverage 0.771 (territories), 0.857 (Hawaii), 70 airport-years in total; negligible
+     share of the loss → segment term, low priority.
+  5. **Covariates and traffic elasticity: small.** Air-carrier share 0.7%, local share 0.7%, flyway 0.4%,
+     elevation 0.3%, traffic change 0.2% (1.016 [0.999, 1.034] per SD; the EDA's within-airport elasticity 0.62 does
+     not show up as a forecast failure), size 0.1% → not worth a step now.
+- **Stability and influence:** $\hat k$ stable (0.73–0.79). The top 10 airports carry 15.9% of total CRPS (DEN 3.7%);
+  IWA, flagged in the EDA for rate jumps, ranks 6th (1.3%).
