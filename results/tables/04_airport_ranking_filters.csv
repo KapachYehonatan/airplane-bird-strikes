@@ -1,0 +1,6 @@
+reason,rows_before,rows_after,rows_dropped
+Strikes 2016-2025,361256,172623,188633
+Strike airport known,172623,145945,26678
+Contiguous US airports only,145945,139961,5984
+Strike airport in ATADS with all 10 years,139961,133627,6334
+ATADS airport-years at contiguous-US strike airports,5227,4920,307
