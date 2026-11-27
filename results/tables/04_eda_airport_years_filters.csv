@@ -1,0 +1,8 @@
+reason,rows_before,rows_after,rows_dropped
+Holdout: drop incident years 2024 onward,361256,296741,64515
+Holdout: drop incident years 2024 onward,5227,4173,1054
+Traffic: years in the window,4173,4173,0
+Traffic: airports with operations in every year,4173,4128,45
+Strikes: years in the window,296741,125796,170945
+Strikes: airport known,125796,108132,17664
+Strikes: linked to a sample airport,108132,101643,6489

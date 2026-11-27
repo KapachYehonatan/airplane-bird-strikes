@@ -36,3 +36,76 @@
 - **Protocol:** see the project `CLAUDE.md` (Q1). Rolling-origin CV (test years 2019–2023), primary metric mean
   CRPS, paired bootstrap over airports with Holm, δ = 3%, success = beats the naive forecast by ≥ δ and 95% coverage
   0.93–0.97. Final confirmation on 2024–2025; the user dropped the 2026 check.
+
+## 2026-11-27 EDA (exploratory): Q1 airport-years
+- **Data:** 4,128 airport-years (516 ATADS airports × 2016–2023), 101,643 linked strikes; holdout 2024–2026 excluded.
+  Notebook `04_eda_airport_years.ipynb`; table built by `src/airport_year.py`.
+- **Findings → implications:**
+  1. Airports differ hugely and most airport-years are small: the 90th-percentile airport has a 35x higher 8-year rate
+     than the 10th; between-airport SD of the log rate 1.36; 41.8% of airport-years have < 5 strikes
+     → airport-specific rates with partial pooling, not raw rates.
+  2. Overdispersion grows with the mean: Pearson χ²/df 2.68 after airport and year effects (Poisson); variance / Poisson
+     variance 0.90 → 4.59 from the lowest to the highest decile of the mean; variance ∝ mean^1.36; zeros 446 observed
+     vs 434 expected → negative binomial likelihood, no zero-inflation; check coverage by size quartile.
+  3. The national rate per operation drifts up: adjusted for airport mix 1.00 (2016) → 1.33 (2023), +4.1% a year,
+     rising every year except 2020 (1.17 → 1.15 while traffic fell 16%) → national time term with drift.
+  4. Airport rates persist but drift: lag correlation of the year-centred log rate 0.85 (1 year) → 0.66 (7 years),
+     148 airports with ≥ 20 strikes a year → persistent airport effect; recency is a candidate.
+  5. Strikes don't scale 1:1 with traffic: within-airport elasticity 0.62 [0.46, 0.78] (SEs clustered by airport),
+     between airports 1.22 [1.12, 1.33] → the baseline keeps the offset; a free elasticity is a candidate.
+  6. Strikes are concentrated: the top 10% of airports hold 57% → CRPS is driven by big airports; report coverage
+     and calibration by size quartile.
+  7. Traffic mix is static and collinear: within-airport SD of the air-carrier share 0.017 vs 0.24 between airports;
+     local vs air-carrier share Spearman −0.77; the five shares sum to 1 → airport-level attributes from training
+     years, chosen by the pre-specified selection.
+  8. The data are consistent: no key breaks; 2 of 896 rate jumps > 3x (both IWA); 5 one-off traffic jumps, all at
+     airports with 0–3 strikes a year → no exclusions; IWA flagged for diagnostics.
+- **Candidate hypotheses (to test later, not tested here):**
+  1. Partial pooling of airport rates forecasts better than the airport's own last-year rate (findings 1, 4).
+  2. A national drift term forecasts better than carrying the last national level forward (finding 3).
+  3. A free within-airport traffic elasticity forecasts better than the operations offset (finding 5).
+  4. Letting airport rates drift forecasts better than a constant airport effect (finding 4).
+  5. Between-airport covariates (size, traffic mix, flyway, elevation) explain part of the between-airport variance.
+  6. A size-dependent dispersion improves interval coverage, only if coverage by size quartile fails (finding 2).
+
+## 2026-11-27 Step 1: Baselines for the airport ranking and forecast
+- **Question:** Does an empirical-Bayes airport rate with negative binomial year noise (EB) forecast next year's strikes
+  better than the national rate (no-skill) and the airport's own last-year rate (naive)?
+- **Motivation:** EDA (Q1 airport-years) findings 1–2: large between-airport spread (SD of log rate 1.36) with many
+  small counts (41.8% of airport-years < 5), and overdispersion (Pearson χ²/df 2.68). Protocol reference points.
+- **Plan (as approved):**
+  - **Models:** no-skill $\mathrm{Poisson}(r_T n_{i,T+1})$; naive $\mathrm{Poisson}((y_{iT}/n_{iT}) n_{i,T+1})$; EB with
+    $\theta_i \sim \mathrm{Gamma}(k, k)$ and $y_{it} \mid \theta_i \sim \mathrm{NB}(\theta_i r_t n_{it}, \psi)$, $(k, \psi)$ by
+    maximum marginal likelihood in each fold, posterior predictive with the national level held at $r_T$.
+  - **CV:** rolling origin, fit 2016..T, forecast T+1, T = 2018–2022 (2,580 airport-years).
+  - **Test:** mean CRPS; paired bootstrap over airports (B = 10,000, seed 42); Holm across EB vs no-skill and EB vs
+    naive. EB becomes current best if it beats both.
+- **Deviations:** p reported as < 0.0002 (no bootstrap draw crossed 0); Spearman CIs from 2,000 of the draws;
+  shrinkage weight defined as $(\hat\theta_i - 1)/(\mathrm{SMR}_i - 1)$ for airports with $|\mathrm{SMR}_i - 1| > 0.2$;
+  CIs for $k$ and $\psi$ from B = 200 refits on the last fold only (compute).
+- **Result (per airport-year):**
+
+| Metric | No-skill | Naive | EB |
+|---|---|---|---|
+| CRPS | 19.056 [16.513, 22.003] | 5.645 [4.967, 6.395] | 4.897 [4.319, 5.569] |
+| 95% coverage | 0.303 | 0.710 | 0.933 [0.921, 0.943] |
+| Calibration (obs/forecast) | 1.027 | 1.029 | 1.054 [1.025, 1.083] |
+| Deviance (2,428 airport-years where naive is finite) | 28.061 | 4.285 | 3.952 |
+| R² (deviance) vs no-skill | 0 | −∞ (152 zero forecasts with strikes) | 0.862 [0.838, 0.882] |
+| Spearman, forecast vs observed rate | — | 0.866 [0.842, 0.882] | 0.886 [0.868, 0.898] |
+
+  - **A: EB − no-skill:** −14.160 [−16.583, −12.025], −74.3% [−76.4, −71.9], Holm p < 0.0002.
+  - **B: EB − naive:** −0.748 [−1.037, −0.463], −13.2% [−17.5, −8.6], Holm p < 0.0002.
+- **Pre-specified checks:**
+  1. By size quartile (smallest → largest): EB CRPS 2.16 / 3.37 / 4.15 / 9.91 vs naive 2.52 / 3.82 / 5.06 / 11.18;
+     EB coverage 0.921 / 0.936 / 0.933 / 0.940; EB calibration 1.013 / 1.065 / 1.019 / 1.066.
+  2. By test year: EB beats naive every year (−0.51 to −1.02). 2020: coverage 0.934, calibration 0.976. Worst
+     calibration 2021 (1.159 vs naive 1.069), after the crude 2020 national rate was carried forward.
+  3. EB estimates: $\hat k$ 0.73–0.79 (SD of $\theta$ ≈ 1.13); $\hat\psi$ falls from 23.1 (T = 2018) to 11.6 (T = 2022);
+     median weight on the airport's own history 0.98 (10–90%: 0.94–1.02).
+     Last fold (fit 2016–2022), bootstrap over airports (B = 200, all converged): $\hat k$ 0.791 [0.732, 0.846],
+     SD of $	heta$ 1.124 [1.087, 1.169], $\hat\psi$ 11.6 [9.8, 13.8].
+- **Answer:** EB forecasts clearly better than both references (13% better than naive, CI entirely above δ = 3%) with
+  near-nominal intervals. Success criterion: (a) met; (b) narrowly not met (smallest-airport quartile coverage 0.921);
+  EB under-forecasts by 5%.
+- **Decision:** the user adopted EB as the current best (2026-11-27); next `diagnose-model` on EB.

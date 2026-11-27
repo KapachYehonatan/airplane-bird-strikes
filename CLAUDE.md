@@ -90,8 +90,18 @@ Define the CV, metric, comparison test and δ with `/start-data-project` before 
 
 ### Q1
 - **Protocol:** approved 2026-11-27.
-- **Baseline / current best:** none yet (restarted; see log 2026-11-27).
-- **Next step:** `eda` on the Q1 airport-years (2016–2023).
+- **EDA:** done 2026-11-27 (log entry "EDA (exploratory): Q1 airport-years", notebook 04).
+- **Baseline:** naive (airport's own rate in year T × operations in T+1): CRPS 5.645 [4.967, 6.395], coverage 0.710.
+  No-skill (national rate): CRPS 19.056. (log: 2026-11-27 Step 1)
+- **Current best:** EB, empirical-Bayes airport rate with negative binomial year noise
+  ($	heta_i \sim \mathrm{Gamma}(k, k)$, $y_{it} \mid 	heta_i \sim \mathrm{NB}(	heta_i r_t n_{it}, \psi)$, national level held at $r_T$):
+  CRPS 4.897 [4.319, 5.569], −13.2% [−17.5, −8.6] vs naive (Holm p < 0.0002); coverage 0.933 [0.921, 0.943];
+  calibration 1.054; R² (deviance) 0.862. (log: 2026-11-27 Step 1)
+- **Known weaknesses (from Step 1, before diagnostics):** under-forecasts by 5% (worst 2021: 1.159); coverage 0.921
+  in the smallest-airport quartile (success criterion b narrowly not met).
+- **Code:** Step 1 scripts as run are archived in `results/step_runs/`; consolidate into `src/` and a notebook when the
+  model search ends.
+- **Next step:** `diagnose-model` on EB.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
