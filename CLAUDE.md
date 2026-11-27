@@ -106,7 +106,10 @@ Define the CV, metric, comparison test and δ with `/start-data-project` before 
   - Headroom: LightGBM on the same folds is only 4.1% better in deviance (CI includes 0); covariates add ≤ 0.7% each.
 - **Code:** Step 1 scripts as run are archived in `results/step_runs/`; consolidate into `src/` and a notebook when the
   model search ends.
-- **Next step:** `next-step` (fix the top failure or stop).
+- **Tried, not adopted:** Step 2, discounted EB (older years weighted λ^(T−t)): CRPS −1.20% [−3.10, +0.64],
+  p = 0.197. Better point forecasts (deviance −8.3%) but intervals too wide (coverage 0.967), because a shared ψ
+  absorbs the drift. The airport-level change is mostly in carcass-found reports (reporting effort).
+- **Next step:** `next-step` (candidate: airport-level random walk with separate drift and year noise).
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,

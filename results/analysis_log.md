@@ -142,3 +142,48 @@
      not show up as a forecast failure), size 0.1% → not worth a step now.
 - **Stability and influence:** $\hat k$ stable (0.73–0.79). The top 10 airports carry 15.9% of total CRPS (DEN 3.7%);
   IWA, flagged in the EDA for rate jumps, ranks 6th (1.3%).
+
+## 2026-11-27 Why does the national rate rise? (exploratory)
+- **Data:** linked strikes at the 516 airports, 2016–2023; crude rate per operation by report type (2016 = 1).
+- **Findings:** damaging strikes step up in 2017 and then stay flat (1.09–1.17; 383–468 a year); the rise sits in
+  reports without damage information (carcass found 1.28 by 2023, damage unknown 1.38), consistent with the long-run
+  EDA (all reports 7.8x vs damaging 1.8x since the early 1990s).
+- **Interpretation (not tested):** mostly growing search and reporting effort, not rising risk per flight.
+- **Implications:** do not build in a monotone national drift; if the national level is fixed later, prefer a better
+  level (mix-adjusted or local level) over a slope. Airport rankings are relative and unaffected. The next step
+  (discounting older years per airport) assumes no direction.
+
+## 2026-11-27 Step 2: Down-weight older years in the airport update (discounted EB)
+- **Question:** Does down-weighting older years in each airport's EB update forecast next year's strikes better than EB?
+- **Motivation:** Diagnostics finding 1 (airport-level change in the reported rate, 8.2% of out-of-fold deviance;
+  shorter windows beat the full history in all test years). The national level is left alone (log: "Why does the
+  national rate rise?"). Renamed from "airport drift" at the user's prompt: the change may be reporting, not risk.
+- **Plan (as approved):** EB with each training year's likelihood weighted $\lambda^{T-t}$; $(k, \psi)$ by discounted
+  marginal likelihood for given $\lambda$; $\lambda$ from the grid 0.40–1.00 (step 0.05) by inner one-step-ahead log
+  score (origins 2017..T−1). Comparator EB (Step 1 out-of-fold). Mean CRPS, paired bootstrap over airports
+  (B = 10,000, seed 42, same draws as Step 1); adopt if ≥ 3% better with p < 0.05.
+- **Deviations:** none.
+- **Result:**
+
+| | EB | Discounted EB |
+|---|---|---|
+| Mean CRPS | 4.897 [4.319, 5.569] | 4.838 [4.258, 5.499] |
+| Deviance | 3.805 | 3.491 |
+| Calibration (obs/forecast) | 1.054 | 1.035 |
+| 95% / 80% / 50% coverage | 0.933 / 0.804 / 0.570 | 0.967 / 0.872 / 0.640 |
+
+  - **Discounted − EB:** −0.059 [−0.152, 0.031], −1.20% [−3.10, +0.64], p = 0.197.
+- **Pre-specified checks:**
+  1. $\hat\lambda$ = 0.70, 0.65, 0.60, 0.60, 0.65 (T = 2018–2022), sharply identified ($\lambda$ = 1 is 7.5–136 inner
+     log-score units worse). $\hat k$ 0.74–0.82; $\hat\psi$ 16.9, 13.0, 8.8, 8.0, 8.7, lower than EB's (23.1 → 11.6):
+     with a shared $\psi$, old years look like noise around the recent-weighted $\theta$, so drift moves into $\psi$.
+  2. Calibration improved in every test year and size quartile (2021: 1.159 → 1.124; lowest forecast decile
+     1.475 → 1.112). Coverage went from too narrow to too wide: 0.961–0.972 by size quartile (largest 0.972 > 0.97),
+     1.000 in the top forecast decile.
+  3. Which source moves: under EB, last year's deviation in carcass-found reports explains 6.7% of out-of-fold
+     deviance (1.118 [1.086, 1.150] per SD) vs 1.8% for other reports (1.091 [1.057, 1.125]); 7.6% together. Under
+     discounted EB: carcass 1.6%, other 0.0%.
+- **Answer:** not significant and below δ; discounting improves the point forecasts (deviance −8.3%, secondary,
+  not tested) but widens the intervals, so CRPS barely moves. The airport-level change is mostly in carcass-found
+  reports, i.e. plausibly search and reporting effort.
+- **Decision:** the user kept EB as the current best (2026-11-27); next `next-step`.
