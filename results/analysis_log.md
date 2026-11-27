@@ -187,3 +187,63 @@
   not tested) but widens the intervals, so CRPS barely moves. The airport-level change is mostly in carcass-found
   reports, i.e. plausibly search and reporting effort.
 - **Decision:** the user kept EB as the current best (2026-11-27); next `next-step`.
+
+## 2026-11-27 Protocol change: stopping rule removed
+- **Change:** the user removed the Q1 stopping rule ("stop when a round gives no candidate that lowers mean CRPS by
+  ≥ δ with Holm p < 0.05"). Reason given: one failed candidate (Step 2) does not mean other models can't improve.
+- **Deviation:** the rule was part of the approved protocol and fired after Step 2; it was removed after seeing that
+  null. δ, the comparison test and the success criterion are unchanged.
+- **Consequence:** the protection against an open-ended search is that each candidate is motivated by a logged
+  finding and the holdout is used once, at the end.
+
+## 2026-11-27 Step 3: Airport-level random walk (state-space EB)
+- **Question:** Does letting each airport's relative rate follow a random walk forecast next year's strikes better
+  than EB?
+- **Motivation:** Step 2 check 1: discounting fixed the mean (deviance −8.3%) but a shared $\psi$ absorbed the
+  airport-level change (ψ̂ 8.0–16.9), widening the intervals; drift and year noise need separate parameters.
+- **Plan (as approved):** $\theta_{i,2016} \sim \mathrm{Gamma}(k, k)$, $\log\theta_{it} = \log\theta_{i,t-1} + \eta_{it}$,
+  $\eta_{it} \sim N(0, \sigma^2)$, $y_{it} \mid \theta_{it} \sim \mathrm{NB}(\theta_{it} r_t n_{it}, \psi)$; $(k, \psi, \sigma)$ by
+  maximum marginal likelihood (forward filter, 800-point log grid 1e-6–1e2); forecast = filtered θ moved one year
+  ahead. Comparator EB. Mean CRPS, paired bootstrap over airports (B = 10,000, seed 42, same draws); adopt if ≥ 3%
+  better with p < 0.05. Implementation check: σ at its lower bound must reproduce EB within 0.5%.
+- **Deviations:** none in the run. Implementation check passed (CRPS 4.897 vs 4.897; $(k, \psi)$ identical per fold).
+  The σ profile grid was coarse, so the reported 95% CI is approximate (true bounds within (0.178, 0.316)).
+- **Result:**
+
+| | EB | Random walk |
+|---|---|---|
+| Mean CRPS | 4.897 [4.319, 5.569] | 4.752 [4.205, 5.362] |
+| Deviance | 3.805 | 3.555 |
+| Calibration (obs/forecast) | 1.054 | 0.994 |
+| 95% coverage | 0.933 [0.921, 0.943] | 0.948 [0.939, 0.957] |
+| 95% coverage by size quartile | 0.921 / 0.936 / 0.933 / 0.940 | 0.936 / 0.949 / 0.952 / 0.957 |
+| 80% / 50% coverage | 0.804 / 0.570 | 0.830 / 0.594 |
+
+  - **Random walk − EB:** −0.145 [−0.336, 0.023], −2.96% [−6.54, +0.48], p = 0.090.
+- **Pre-specified checks:**
+  1. σ̂ = 0.208, 0.232, 0.253, 0.248, 0.239 (T = 2018–2022); profile 95% CI (T = 2022) ≈ [0.215, 0.261], σ = 0
+     rejected (likelihood-ratio statistic 203). $\hat k$ 0.72–0.78; ψ̂ 65.5, 79.3, 77.0, 55.4, 51.3 (EB 23.1–11.6).
+  2. Calibration 0.994 (2021: 1.159 → 1.056; 2020: 0.976 → 0.939); 95% coverage 0.936–0.957 in every size quartile
+     (success criterion b met); mid forecast deciles 0.876–0.895 → 0.907–0.930; lowest decile still 1.483.
+  3. Recency signals: carcass 6.7% → 0.1%, other reports 1.8% → 0.3% of out-of-fold deviance.
+- **Answer:** better on every secondary metric and on CRPS by 2.96%, but not significant (p = 0.090) and just below
+  δ; the CI (−6.5% to +0.5%) cannot separate a 3% gain from none. By the approved decision rule EB stays. σ̂ ≈ 0.24
+  mostly measures changing reporting effort (Step 2 check 3), not changing risk.
+- **Post-hoc breakdown (exploratory, after the user removed the decision rules):**
+  - CRPS change by test year: +2.2%, 0.0%, −7.1%, −7.1%, −1.6% (2019–2023); by size quartile −4.2%, −5.5%, −0.2%,
+    −3.0%; 95.5% of bootstrap draws favour the random walk.
+  - Concentrated: better at 47.7% of airports. The 10 most-improved (DEN, IAH, ATL, ORD, MSP, ...) gain 489 CRPS units,
+    more than the net 374; the 10 most-worsened (DFW, DTW, IWA, TEB, SJC, ...) lose 300.
+  - Deviance −0.251 [−0.455, −0.069] per airport-year (−11.5% to −1.9%): point forecasts clearly better.
+  - PIT deciles 0.085–0.124 (EB 0.081–0.150).
+- **Decision:** the user adopted the random walk as the current best (2026-11-27), judged on the evidence: clearly
+  better calibration, coverage and point forecasts, the diagnosed failure fixed, one extra interpretable
+  parameter; CRPS gain modest and concentrated at big hubs. The ranking now reflects the current reported rate.
+
+## 2026-11-27 Protocol change: no fixed decision rules
+- **Change:** the user removed δ (3%) and every fixed acceptance / rejection rule, including the thresholded success
+  criterion. Reason given: a single rule is never accurate for decisions; each step is judged critically.
+- **Deviation:** made after seeing Steps 2–3 (Step 3 missed the old rule narrowly: −2.96%, p = 0.090).
+- **Now:** decisions are argued from the CRPS effect and CI, the secondary metrics, whether the diagnosed failure is
+  fixed, and the added complexity. Q1's goal: clearly better than naive, 95% coverage close to 0.95 overall and across
+  sizes, confirmed once on the holdout.

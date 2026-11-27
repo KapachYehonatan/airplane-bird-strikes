@@ -7,7 +7,7 @@
   2026-11-27), inference on damage drivers (Q2), cost modelling, quasi-experiments, monthly forecasting.
 - **Deliverable:** consulting-style case study with a one-page executive summary; Streamlit dashboard
   (*Airport Wildlife Risk Explorer*); tested data-cleaning functions.
-- **Success criterion (Q1):** see the Q1 protocol.
+- **Goal for Q1:** see the Q1 protocol (judged from the evidence, no fixed thresholds).
 
 ## Data
 - **Sources:** `data/raw/strike_reports.parquet` (FAA Wildlife Strike Database, snapshot 19 Nov 2026),
@@ -72,19 +72,17 @@
   years (B = 10,000, seed 42); 95% percentile CI; two-sided p.
   Why: airports are the independent units and resampling them keeps the within-airport dependence. National year
   shocks are not resampled, so the CIs are somewhat too narrow.
-- **Multiple testing:** Holm across the candidates in a round (FWER 0.05).
-  Why: rounds are small (≤ 4 candidates) and each acceptance is a decision; Holm is valid under any dependence
-  between candidates scored on the same data.
-- **δ:** 3% lower mean CRPS than the current best.
-  Why: a judgment of the smallest gain worth a more complex model for a client, set before any result.
-- **Stopping rule:** stop when a round gives no candidate that lowers mean CRPS by ≥ δ with Holm p < 0.05, or when
-  the success criterion is met.
-- **Success criterion:** in CV, the chosen model (a) beats the naive forecast on mean CRPS by ≥ δ with p < 0.05, and
-  (b) has 95% interval coverage between 0.93 and 0.97 overall and in each traffic-size quartile; then it is
-  confirmed once on the holdout.
+- **Multiple testing:** Holm across the candidates in a round when a round has several (FWER 0.05).
+  Why: Holm is valid under any dependence between candidates scored on the same data.
+- **Decisions:** no fixed acceptance, rejection or stopping rules (δ and the stopping rule were removed by the user
+  on 2026-11-27, after Steps 2–3; see log). Each adopt / keep / stop decision is argued from the evidence: effect
+  size and CI on CRPS, the secondary metrics, whether the diagnosed failure is fixed, and the added complexity.
+  Each candidate must still be motivated by a logged finding; the holdout is used once at the end.
+- **Goal for Q1 (judged, not thresholded):** forecasts clearly better than the naive forecast on CRPS, with 95%
+  intervals whose coverage is close to 0.95 overall and across airport sizes; then confirmed once on the holdout.
 
 ### Q2 What causes damage? (not yet defined)
-Define the CV, metric, comparison test and δ with `/start-data-project` before any EDA on damage drivers.
+Define the CV, metric and comparison test with `/start-data-project` before any EDA on damage drivers.
 
 ## Current state
 
@@ -93,23 +91,23 @@ Define the CV, metric, comparison test and δ with `/start-data-project` before 
 - **EDA:** done 2026-11-27 (log entry "EDA (exploratory): Q1 airport-years", notebook 04).
 - **Baseline:** naive (airport's own rate in year T × operations in T+1): CRPS 5.645 [4.967, 6.395], coverage 0.710.
   No-skill (national rate): CRPS 19.056. (log: 2026-11-27 Step 1)
-- **Current best:** EB, empirical-Bayes airport rate with negative binomial year noise
-  ($	heta_i \sim \mathrm{Gamma}(k, k)$, $y_{it} \mid 	heta_i \sim \mathrm{NB}(	heta_i r_t n_{it}, \psi)$, national level held at $r_T$):
-  CRPS 4.897 [4.319, 5.569], −13.2% [−17.5, −8.6] vs naive (Holm p < 0.0002); coverage 0.933 [0.921, 0.943];
-  calibration 1.054; R² (deviance) 0.862. (log: 2026-11-27 Step 1)
-- **Known weaknesses** (log: 2026-11-27 Diagnostics, ranked by share of out-of-fold deviance):
-  1. Airport drift (8.2%): a constant airport effect misses recent movement; shorter training windows forecast better.
-  2. National level (2.0%): under-forecasts by 5.4% (2021: +16% after the crude 2020 rate); no drift term.
-  3. Variance shape: intervals too narrow for mid-sized forecasts (95% coverage 0.88–0.90 in deciles 6–8), too wide
-     for the largest; smallest-airport quartile coverage 0.921.
-  4. Island airports (Hawaii, territories): 95% coverage 0.77–0.86, small share of the loss.
-  - Headroom: LightGBM on the same folds is only 4.1% better in deviance (CI includes 0); covariates add ≤ 0.7% each.
-- **Code:** Step 1 scripts as run are archived in `results/step_runs/`; consolidate into `src/` and a notebook when the
+- **Current best:** random-walk EB (Step 3, adopted 2026-11-27). $\theta_{i,2016} \sim \mathrm{Gamma}(k, k)$,
+  $\log\theta_{it} = \log\theta_{i,t-1} + \eta_{it}$ with $\eta_{it} \sim N(0, \sigma^2)$,
+  $y_{it} \mid \theta_{it} \sim \mathrm{NB}(\theta_{it} r_t n_{it}, \psi)$, national level held at $r_T$; fitted by forward filter.
+  CRPS 4.752 [4.205, 5.362] (vs EB −2.96% [−6.54, +0.48]); deviance 3.555; calibration 0.994; 95% coverage 0.948
+  [0.939, 0.957], 0.936–0.957 by size quartile; σ̂ ≈ 0.24 (airport rates move ~24% a year, mostly reporting effort).
+  It ranks airports by their *current* reported rate. (log: 2026-11-27 Step 3)
+- **Previous best:** EB (constant airport effect): CRPS 4.897, −13.2% [−17.5, −8.6] vs naive; calibration 1.054;
+  coverage 0.933. (log: 2026-11-27 Step 1)
+- **Known weaknesses:** EB's diagnostics (log: 2026-11-27 Diagnostics) are superseded; the random walk fixed airport
+  drift and the national calibration. To be re-diagnosed. Seen in Step 3: lowest forecast decile under-forecast
+  (1.483); 2020 over-forecast (0.939); gain concentrated at big hubs (better at 47.7% of airports).
+- **Code:** step scripts as run are archived in `results/step_runs/`; consolidate into `src/` and a notebook when the
   model search ends.
 - **Tried, not adopted:** Step 2, discounted EB (older years weighted λ^(T−t)): CRPS −1.20% [−3.10, +0.64],
   p = 0.197. Better point forecasts (deviance −8.3%) but intervals too wide (coverage 0.967), because a shared ψ
   absorbs the drift. The airport-level change is mostly in carcass-found reports (reporting effort).
-- **Next step:** `next-step` (candidate: airport-level random walk with separate drift and year noise).
+- **Next step:** `diagnose-model` on the random walk.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
