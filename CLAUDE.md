@@ -176,11 +176,13 @@
   vulture; lowest: ground mammals, swallows, small passerines. Species effects are exploratory (identification is
   selected by damage). (log: 2026-11-28 Q2 Step 2)
 - **Previous best:** logistic regression: log loss 0.1902, AUC 0.815. (log: 2026-11-28 Q2 Step 1)
-- **Known weaknesses:** the logistic diagnostics are superseded for species; to be re-diagnosed. Seen in Step 2:
-  small-animal reports under-forecast by 5% (1.052); seasonal miss reduced but present (winter 1.10–1.22, summer
-  0.87–0.96); airport and operator heterogeneity not yet addressed.
+- **Known weaknesses** (log: 2026-11-28 Diagnostics, Q2 species model; net share of out-of-fold deviance):
+  1. Operator (~1.1%) and airport (~1.0%) heterogeneity, in-sample upper bounds: mostly reporting practice.
+  2. Interactions ≤ 0.4% each (aircraft mass × phase largest); LightGBM with species gains only 0.6%.
+  3. Season: month 0.3%; winter under-forecast 10–22%, summer over-forecast 4–13%.
+  4. Under-forecast of 2–3% for identified species (small identified 1.07); unknown-bird groups calibrated.
 - **Code:** step and diagnostics scripts as run in `results/step_runs/` (`q2_*`).
-- **Next step:** `diagnose-model` on the species model.
+- **Next step:** `next-step`.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,

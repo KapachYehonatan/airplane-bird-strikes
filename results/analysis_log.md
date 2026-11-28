@@ -491,3 +491,30 @@
 - **Caveat:** species identification is selected by damage, so species effects are exploratory and mix risk with
   identification practice; VB intervals are approximate.
 - **Decision:** the user adopted the species model as Q2's current best (2026-11-28); next `diagnose-model`.
+
+## 2026-11-28 Diagnostics (exploratory): Q2 species model
+- **Data:** Step 2 out-of-fold predictions (98,061 reports, same airport-grouped folds; log loss 0.1803 reproduced);
+  LightGBM benchmarks with species on the same folds; one full 2016–2025 fit for the in-sample comparison; terms added
+  one at a time to the out-of-fold logit (offset). 2026 not used.
+- **Headroom:**
+  - LightGBM with the same features plus species: log loss 0.1792, −0.6% [−1.1, −0.1] vs the species model;
+    AUC 0.847 vs 0.844. With the omitted features too (month, engines, sky, precipitation, warned): −1.0%
+    [−1.5, −0.4], AUC 0.849. The species model is near what flexible models get from these features.
+- **Bias vs variance:** in-sample 0.1762 vs out-of-fold 0.1803 (2.3% gap); the gap sits in species with < 30 reports
+  (3,423 reports: 0.249 vs 0.301), as expected for rare species; for the rest 0.1736 vs 0.1760.
+- **Calibration:** a small uniform under-forecast (observed/predicted 1.012–1.032 by year, 1.00–1.05 in every factor
+  level), concentrated in identified species (1.032; small identified species 1.070, n = 42,895) while the "unknown
+  bird" groups are calibrated (0.999). Month still shows the seasonal pattern: 1.10–1.22 in November–April,
+  0.87–0.96 in May–September.
+- **Findings (ranked by share of out-of-fold deviance, net of what noise alone would explain):**
+  1. **Operator (1.31%, noise 0.23%) and airport (1.93%, noise 0.92%)**, in-sample upper bounds → random effects;
+     mostly inspection and reporting practice (a nuisance for the "what drives damage" question, though adjusting
+     for them could sharpen the other effects).
+  2. **Interactions:** aircraft mass × phase 0.49% (noise 0.08%), size × height 0.24% (0.08%), size × aircraft mass
+     0.19% (0.07%) → small; LightGBM bounds all functional-form gains at about 0.6%.
+  3. **Season:** month 0.31% (noise 0.03%), with the calibration pattern above → a month or season term; directly
+     relevant to the client's "when" question.
+  4. **Under-forecast of 2–3% for identified species** → recalibration (intercept) or a check of the variational fit;
+     negligible share of the loss.
+  5. **Nothing else:** engines, warned, sky, precipitation, species-known × size all at noise level.
+- **Stability:** τ̂ 1.02–1.09 across folds; the top 10 airports carry 13.0% of the log loss.
