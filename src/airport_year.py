@@ -61,7 +61,7 @@ def load_airport_attributes(path=PROJECT_DIR / "data/raw/ourairports/airports.cs
         path: Path to the OurAirports airports.csv file.
 
     Returns:
-        Dataframe indexed by locid with icao, state, area, flyway, latitude, longitude and elevation_ft.
+        Dataframe indexed by locid with icao, name, state, area, flyway, latitude, longitude and elevation_ft.
     """
     raw = pd.read_csv(path, low_memory=False)
     us = raw[raw["iso_country"].isin(US_COUNTRIES) & raw["local_code"].notna()].copy()
@@ -75,7 +75,7 @@ def load_airport_attributes(path=PROJECT_DIR / "data/raw/ourairports/airports.cs
                            ["Territory", "Alaska", "Hawaii"], default="Contiguous US")
     us["flyway"] = assign_flyway(us["state"].fillna(""), us["longitude_deg"])
     us = us.rename(columns={"latitude_deg": "latitude", "longitude_deg": "longitude"})
-    columns = ["icao", "state", "area", "flyway", "latitude", "longitude", "elevation_ft"]
+    columns = ["icao", "name", "state", "area", "flyway", "latitude", "longitude", "elevation_ft"]
     # Some FAA IDs appear more than once (closed or duplicate entries); keep the first
     return us.drop_duplicates("locid").set_index("locid")[columns]
 

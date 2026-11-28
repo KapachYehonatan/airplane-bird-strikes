@@ -276,3 +276,16 @@
   5. **Nothing else.** Recency 0.006%, traffic change 0.02%, every traffic-mix, size and location term ≤ 0.14%.
 - **Stability and influence:** $\hat k$ 0.72–0.78, $\hat\psi$ 51–79, σ̂ 0.21–0.25. The top 10 airports carry 15.1% of
   CRPS (DEN 2.8%, DFW 2.0%, DTW 1.7%, IWA 1.6%).
+
+## 2026-11-28 Consolidation of the random-walk EB into the project
+- **Code:** `src/rate_model.py` (forward filter, fit, forecast and scoring per fold, airport rates; σ fixed at 0.001
+  gives EB) and `src/scoring.py` (CRPS and intervals from a pmf, Poisson deviance, paired bootstrap, Holm), with
+  `tests/test_rate_model.py`; 30 tests pass. `src/airport_year.py` now keeps the airport name.
+- **Reproduction:** notebook `05_airport_ranking.ipynb` reproduces the logged Step 1–3 numbers exactly (CRPS no-skill
+  19.056, naive 5.645, EB 4.897, random walk 4.752; coverage 0.303 / 0.710 / 0.933 / 0.948; every fold's (k, ψ, σ);
+  every bootstrap CI and p).
+- **New number:** random walk vs naive −0.893 [−1.084, −0.712] per airport-year, −15.8% [−17.7, −13.7], p < 0.0002.
+- **Ranking (fit 2016–2023; k 0.781, ψ 39.6, σ 0.229):** highest current rates RSW 16.0 [12.0, 21.3], HVN 14.7, MEM
+  14.2, SUX 14.1, MCI 14.0, SMF 13.7 per 10,000 operations; national rate 2.81, median airport 1.32. For the median
+  airport the 95% upper bound is 2.8x the lower one, so the order within the top 10–15 is not determined. Saved to
+  `results/tables/05_airport_ranking.csv`.

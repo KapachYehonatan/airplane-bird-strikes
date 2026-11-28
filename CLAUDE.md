@@ -107,12 +107,14 @@ Define the CV, metric and comparison test with `/start-data-project` before any 
   3. Slightly too extreme forecasts: calibration slope 0.975; smallest forecasts under-forecast (1.48), 1.2% of CRPS.
   4. Island airports: coverage 0.83–0.91.
   - Headroom: LightGBM is worse than the random walk; covariates, traffic change and recency add ≤ 0.14% each.
-- **Code:** step scripts as run are archived in `results/step_runs/`; consolidate into `src/` and a notebook when the
-  model search ends.
+- **Code:** consolidated 2026-11-28 in `src/rate_model.py` and `src/scoring.py` (tests pass); notebook 05 reproduces the
+  logged CV numbers and gives the ranking (`results/tables/05_airport_ranking.csv`). Random walk vs naive: −15.8%
+  [−17.7, −13.7]. Step scripts as run are archived in `results/step_runs/`.
 - **Tried, not adopted:** Step 2, discounted EB (older years weighted λ^(T−t)): CRPS −1.20% [−3.10, +0.64],
   p = 0.197. Better point forecasts (deviance −8.3%) but intervals too wide (coverage 0.967), because a shared ψ
   absorbs the drift. The airport-level change is mostly in carcass-found reports (reporting effort).
-- **Next step:** `next-step` (improve or stop and consolidate).
+- **Next step:** the one-time holdout confirmation (2024–2025), planned through `hypothesis-step` before any holdout
+  data is loaded.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
@@ -120,7 +122,8 @@ Define the CV, metric and comparison test with `/start-data-project` before any 
 - **Run order:** `src/download_data.py` → `src/cleaning.py` → `src/load_traffic.py`; then the notebooks.
   `python -m pytest` must pass.
 - **Helpers:** `src/filters.py::drop_holdout` right after loading data, and `filter_rows` for every other row
-  filter; `src/plots.py::set_plot_style, save_figure, label_line_ends`.
+  filter; `src/plots.py::set_plot_style, save_figure, label_line_ends`; `src/airport_year.py::build_airport_year`;
+  `src/rate_model.py::forecast_scores, airport_rates`; `src/scoring.py::score_pmf, paired_bootstrap, holm_adjust`.
 - **Pitfalls:**
   - On Windows, scripts that use multiprocessing (e.g. PyMC sampling) need an `if __name__ == "__main__":` guard.
   - Store operations as int64; compute rates before multiplying by totals.

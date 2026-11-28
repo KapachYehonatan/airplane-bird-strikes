@@ -8,7 +8,7 @@ and wildlife in the US from 1990 to 2026. It ranks airports fairly by risk, find
 and cost, tests two natural experiments, and forecasts monthly strikes so airports can plan
 wildlife-control staffing.
 
-> Status: data pipeline and EDA done. The models are next, starting with the airport ranking.
+> Status: data pipeline, EDA and the airport ranking model are done (cross-validated); its one-time holdout check is next, then the damage model.
 
 ## Data
 
