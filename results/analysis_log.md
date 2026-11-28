@@ -328,3 +328,15 @@
   holdout section and a forecast-vs-observed figure (2019–2025; 4 busiest airports and the median-traffic airport of
   each size quartile, chosen on 2016–2023 data) were added to notebook 05, reproducing the numbers above exactly.
   Next: Q2 (damage drivers).
+
+## 2026-11-28 Q2 protocol approved: what drives damage when a strike happens?
+- **Structure check (no damage-by-covariate tables):** carcass-found reports never have a damage level (0 of 41,319
+  in 2016–2023); 72,006 reports with known damage in 2016–2023 (69,287 airplanes), 29,759 in 2024–25, 10,348 in
+  Jan–Aug 2026. Missing among reports with known damage: size 20%, phase 20%, height 37%, time of day 25%, speed 61%.
+  1,703 airports (23% of reports without one), 701 species, 359 operators.
+- **Protocol:** see the project `CLAUDE.md` (Q2). Airplane strikes with known damage; outcome any damage. Build on
+  2016–2025, confirm once on Jan–Aug 2026. Start with logistic regression and scale with evidence (splines,
+  interactions, GBM as benchmark). 5-fold GroupKFold by airport, log loss, paired bootstrap over airports.
+  Confirmatory effects from the final specification refitted on 2026 alone.
+- **Changes from the first proposal (user):** 2024–25 used for building instead of left out; model family not fixed
+  in advance (a pre-specified logistic model was judged too conservative).

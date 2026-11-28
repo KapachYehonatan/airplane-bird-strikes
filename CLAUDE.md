@@ -31,7 +31,15 @@
 - **Q1 available at prediction time** (forecast for year T+1): strikes, operations and traffic mix up to year T;
   static airport attributes (location, region, elevation); operations in T+1 **as exposure only**. Not available:
   any other T+1 value (traffic mix, strikes) or any statistic computed over all years.
-- **Q2 unit (planned):** strike event; dependence by airport and species.
+- **Q2 unit:** strike report on an airplane (`ac_class` A) with a known damage level. Carcass-found reports never have
+  one (0 of 41,319 in 2016–2023), so Q2 covers strikes where the aircraft was identified and inspected. 2016–2023:
+  69,287 reports; with 2024–25 (29,759 reports with known damage, all aircraft) the training set is about 99k. Key
+  `index_nr`, no duplicates. Q2 code drops 2026 on loading (not `drop_holdout`, which would also drop 2024–25).
+- **Q2 outcome:** any damage (`damage_level` minor, substantial, destroyed or undetermined) vs none.
+- **Q2 dependence:** reports cluster by airport (1,703, median 3 reports; 23% have no airport, mostly en route),
+  species (701) and operator (359).
+- **Q2 covariate completeness** (training, damage known): size missing 20%, phase 20%, height 37%, time of day 25%,
+  speed 61% (not used), species unidentified 47%; aircraft mass and engines < 1%.
 
 ## Validation protocol
 
@@ -44,9 +52,8 @@
   used 2024–25 as its holdout, so 2024–25 airport strike counts and that model's results on them are known
   (95% coverage 0.84, national level under-forecast by 7%). The EDA notebooks also covered 2024–25 before they
   were rerun without the holdout. Only 2026 has never been analysed. Report this with any result on the holdout.
-- **Used:** 2024–2025 by Q1 on 2026-11-28 (Step 4, final confirmation of the random-walk model). For Q2, 2024–25 is
-  usable only if its data and target are disjoint from Q1's (Q1 used strike counts per airport-year); decide in Q2's
-  protocol.
+- **Used:** 2024–2025 by Q1 on 2026-11-28 (Step 4, final confirmation of the random-walk model). Q2 uses 2024–25 as
+  training data and confirms on Jan–Aug 2026, the only never-analysed data.
 
 ### Q1 Airport ranking and forecast (approved 2026-11-27, closed 2026-11-28)
 - **Type:** prediction. The estimand is each airport's strike rate per operation in the next year; the 1-year-ahead
@@ -84,8 +91,44 @@
 - **Goal for Q1 (judged, not thresholded):** forecasts clearly better than the naive forecast on CRPS, with 95%
   intervals whose coverage is close to 0.95 overall and across airport sizes; then confirmed once on the holdout.
 
-### Q2 What causes damage? (not yet defined)
-Define the CV, metric and comparison test with `/start-data-project` before any EDA on damage drivers.
+### Q2 What drives damage when a strike happens? (approved 2026-11-28)
+- **Type:** explanation with prediction. Which strike characteristics are associated with any damage, and how
+  strongly (odds ratios or average risk differences), conditional on a reported, inspected airplane strike.
+  Association, not causal effect. Why: the client needs to know which situations and animals make a strike costly.
+- **Data split:** EDA and model building on **2016–2025** (2024–25 included at the user's request); **confirmation
+  set: Jan–Aug 2026** (10,348 reports with known damage, before the airplane filter), used once at the end.
+  Why: uses all available data for building while keeping 2026, the only never-analysed data, for a selection-free
+  check. September 2026 onward is incomplete in the snapshot.
+- **Model building (user's choice, 2026-11-28): start simple, scale with evidence.** Baseline: logistic regression of
+  any damage on the candidate factors below. Then, each step motivated by diagnostics: splines or interactions where
+  residuals show structure; a GBM as the flexible benchmark, adopted as the model only if it clearly beats the best
+  logistic model. Candidate factors:
+  - animal size (small / medium / large / unknown);
+  - flight phase (ground roll and taxi / take-off climb and departure / approach, descent and arrival /
+    en route and local / unknown);
+  - height for airborne strikes (bands or a spline; unknown as its own level);
+  - aircraft mass class (1–5), number of engines, number of animals struck (1 / 2–10 / 11+);
+  - time of day (day / dawn / dusk / night / unknown);
+  - year, as a control for reporting era (EDA 02).
+  Missing categories keep all reports, because missing height and size are informative (EDA 03).
+- **CV for model building:** 5-fold GroupKFold by airport on 2016–2025 (reports without an airport as their own
+  groups), seed 42; every data-dependent step fit inside the folds.
+  Why: reports at one airport share reporting and inspection practices.
+- **Primary metric:** log loss (proper). Secondary: calibration (by decile, slope), Brier score, AUC.
+- **Comparing models:** paired bootstrap over airports of the per-airport log-loss difference (B = 10,000, seed 42);
+  Holm across candidates when a round has several.
+- **Effects and their CIs:** on 2016–2025, Wald 95% CIs with SEs clustered by airport (sensitivity: by operator);
+  these are exploratory, because the model is chosen on the same data. **Confirmatory effects:** the final, frozen
+  specification refitted on Jan–Aug 2026 alone, whose CIs involve no selection. For a GBM, effects are average risk
+  differences or partial dependence with bootstrap CIs. Multiple testing: Benjamini–Hochberg FDR (q < 0.05) across
+  the factor-level tests.
+- **Decisions:** no fixed thresholds, δ or stopping rule (project rule since 2026-11-27); each step is judged
+  from the evidence.
+- **Goal (judged):** a calibrated model of damage risk with interpretable effects for each factor, whose main effects
+  reproduce in direction and rough size on the 2026 confirmation set.
+- **Key limitation:** reports are selected on the outcome (damaging strikes are more likely to be reported and
+  inspected, EDA 02). If that selection also depends on a factor (e.g. airborne strikes reported mainly when damage is
+  found), its odds ratio is biased.
 
 ## Current state
 
@@ -119,7 +162,10 @@ Define the CV, metric and comparison test with `/start-data-project` before any 
 - **Tried, not adopted:** Step 2, discounted EB (older years weighted λ^(T−t)): CRPS −1.20% [−3.10, +0.64],
   p = 0.197. Better point forecasts (deviance −8.3%) but intervals too wide (coverage 0.967), because a shared ψ
   absorbs the drift. The airport-level change is mostly in carcass-found reports (reporting effort).
-- **Next question in the plan:** Q2, damage drivers. Start with `/start-data-project` for its protocol.
+
+### Q2
+- **Protocol:** approved 2026-11-28.
+- **Next step:** `eda` on the Q2 strike reports (2016–2025).
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
