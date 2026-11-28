@@ -420,3 +420,38 @@
 - **Candidate steps raised:** whether phase and height are both needed or should be merged into one feature (user,
   2026-11-28); whether the year term can be dropped.
 - **Decision:** the user adopted the logistic model as Q2's current best (2026-11-28); next `diagnose-model`.
+
+## 2026-11-28 Diagnostics (exploratory): Q2 logistic damage model
+- **Data:** Step 1 out-of-fold predictions (98,061 reports, 5 folds grouped by airport; log loss 0.1902 reproduced);
+  LightGBM benchmarks on the same folds; terms added one at a time to the logit of the out-of-fold prediction
+  (offset). 2026 not used.
+- **Headroom:**
+  - LightGBM on the same features: log loss 0.1877, −1.3% [−1.7, −0.9] vs the logistic model; AUC 0.825 vs 0.815.
+  - LightGBM plus omitted features (month, engines, engine type, sky, precipitation, warned): −2.6% [−3.1, −2.2];
+    AUC 0.831.
+  - So functional form (interactions, non-linearity) is worth about 1.3%; the larger potential is in group-level
+    and omitted information (below).
+- **Bias vs variance:** train 0.188–0.191 vs CV 0.183–0.201 log loss per fold; no variance problem.
+- **Calibration:** observed/predicted 0.996–1.008 in every size, phase, height, aircraft-mass, struck and year level
+  (mass class 5: 0.96). The exception is **month**: under-forecast in November–April (1.09–1.29), over-forecast in
+  May–September (0.79–0.89), in every size class.
+- **Findings (ranked by share of out-of-fold deviance explained; group effects are in-sample upper bounds, noise
+  alone would explain about df / 37,300):**
+  1. **Species within size class (5.9%, 216 species with ≥ 30 reports; ~0.6% of that is noise).** Residual
+     chi²/df 11.4; e.g. rock pigeon and American robin damage 3.2–3.4x the prediction, several warblers and bats
+     never. Size class (S/M/L) is too coarse → a species-level term: hierarchical species effect shrunk to the size
+     class, or body mass (AVONET). Caveat: species identification is selected by damage (EDA 7).
+  2. **Airport (2.2%, 326 airports; ~0.9% noise) and operator (1.6%, 82 operators; ~0.2% noise).** Residual chi²/df
+     2.3 (airports, down from 5.4 raw) and 7.1 (operators) → random effects for airport and operator; these mostly
+     reflect inspection and reporting practice, not risk.
+  3. **Season (month 0.6%, 11 df; season 0.2%).** Same pattern in small, medium and large animals, so not only the
+     size mix → a month or season term (possibly absorbed by a species term).
+  4. **Interactions (each ≤ 0.4%).** Size × height 0.39%, aircraft mass × phase 0.37%, size × aircraft mass 0.11%,
+     size × phase 0.10% → small; LightGBM's 1.3% bounds them.
+  5. **Nothing else.** Phase × height 0.065% (22 df, at noise level), finer height bands 0.03%, engine count 0.05%,
+     engine type 0.01%, warned 0.09%, sky and precipitation ≤ 0.03%.
+- **On the user's redundancy question (phase vs height):** combining them into one feature adds nothing (phase ×
+  height 0.065%, noise level), and each carries its own signal in the fitted model (Step 1 joint Wald tests: phase
+  χ² 232 on 4 df, height χ² 229 on 6 df), so neither can be dropped without losing information.
+- **Stability:** odds ratios stable across folds (largest max/min ratio 1.76, for the 74 reports with unknown number
+  struck; all main terms ≤ 1.25). The top 10 airports carry 13.5% of the log loss.

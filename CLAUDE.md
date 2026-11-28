@@ -173,9 +173,15 @@
   0.1902 (skill 0.227 [0.216, 0.238]), ROC-AUC 0.815 [0.807, 0.822], PR-AUC 0.380, calibration 1.000, slope 0.995.
   Strongest effects: large animal OR 21.7, medium 7.0 (vs small); 11+ struck 5.7; mass class 1 4.2 (vs 4);
   > 10,000 ft 5.9 (vs 0–100 ft). (log: 2026-11-28 Q2 Step 1)
-- **Open questions:** are phase and height both needed, or merged into one feature (user); can year go (q = 0.064).
-- **Code:** Step 1 script as run in `results/step_runs/q2_step1_baselines.py`.
-- **Next step:** `diagnose-model` on the logistic model.
+- **Known weaknesses** (log: 2026-11-28 Diagnostics, Q2 logistic; share of out-of-fold deviance):
+  1. Species within size class (≤ 5.9%, in-sample upper bound): size class is too coarse (pigeon, robin 3.2–3.4x
+     under-predicted). Species identification is selected by damage.
+  2. Airport (≤ 2.2%) and operator (≤ 1.6%) heterogeneity: inspection and reporting practice.
+  3. Season (0.6%): under-forecast November–April, over-forecast May–September, in every size class.
+  4. Interactions ≤ 0.4% each; LightGBM on the same features gains only 1.3%.
+  - Phase and height: both carry signal, and a combined feature adds nothing (0.065%). Year: not significant (q = 0.064).
+- **Code:** Step 1 and diagnostics scripts as run in `results/step_runs/` (`q2_*`).
+- **Next step:** `next-step`.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
