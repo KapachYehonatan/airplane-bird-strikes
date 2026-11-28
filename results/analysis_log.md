@@ -552,3 +552,39 @@
 - **Decision (Claude, under the user's standing loop instruction):** adopt. The gain is clear, and adjusting for
   operator removes part of the outcome-dependent reporting selection from the strike-characteristic effects. Aircraft
   vulnerability must now be read net of owner type (class 1–2 about 1.6x class 4, not 4x).
+
+## 2026-11-28 Diagnostics (exploratory): Q2 operator model
+- **Data:** Step 3 out-of-fold predictions; LightGBM with species and operator on the same folds; offset terms.
+- **Headroom:** LightGBM with the same information ties the model (log loss 0.1777, +0.0% [−0.6, +0.6]); adding
+  month, engines, engine type, sky, precipitation and warned gives no gain either (+0.1%). The model is at the
+  flexible benchmark.
+- **Calibration:** intercept recalibration explains 0.014% of deviance, intercept + slope 0.025% (the 2% overall
+  under-forecast is negligible). Month still misses: 1.10–1.21 in November–April, 0.88–0.96 in May–September.
+- **Findings (net of noise, in-sample):** airport 0.70% (326 df; not testable under airport-grouped CV, and mostly
+  reporting practice); aircraft mass × phase 0.39%; size × month 0.36%; month 0.26%; size × height 0.17%; everything
+  else ≤ 0.12%. LightGBM, which captures interactions and had month, found none of these out of fold.
+
+## 2026-11-28 Q2 next step: month term (Step 4)
+- **Decision (next-step):** one last candidate. The model is at the flexible benchmark, but month is the only failure
+  visible in calibration and answers the client's "when" question; a direct test settles whether it transfers.
+  Interactions get no step (LightGBM captures them and found no out-of-fold gain).
+- **Plan (pre-specified):** operator model + month as a categorical fixed effect (reference January, 11 df); same
+  folds, VB fit and comparison as Step 3 (comparator: Step 3 out-of-fold predictions). Checks: calibration by month
+  and size; month ORs from a full fit; other fixed effects. If the gain is negligible, the loop stops.
+
+## 2026-11-28 Q2 Step 4: Month term
+- **Plan:** as pre-specified in the entry above.
+- **Deviations:** the variational optimiser reported `success=False` in folds 1, 2 and 4. Checked before judging:
+  refits of those folds reproduce the stored out-of-fold predictions to ≤ 1.6e-7, and a 10x longer, tighter fit of
+  fold 1 gives identical predictions (gradient norm 1.8e-5). The flags are BFGS precision-loss stops at the optimum;
+  results stand.
+- **Result (out-of-fold):** log loss 0.1772 vs 0.1777 (operator model), −0.0005 [−0.0007, −0.0002], −0.27%
+  [−0.40, −0.13], p < 0.0002. AUC 0.853 [0.846, 0.860]; PR-AUC 0.443 [0.425, 0.461]; skill 0.280; calibration 1.024,
+  slope 0.979.
+- **Checks:** monthly calibration 0.88–1.21 → 1.01–1.03 in every month; by size unchanged (small 1.059). Month ORs
+  (vs January, full fit): February 1.05, March 1.13, April 0.97, May 0.67, June 0.72, July 0.76, August 0.72,
+  September 0.72, October 0.84, November 1.02, December 0.99. Other fixed effects move ≤ 8%.
+- **Answer:** month adds little to log loss but removes the seasonal miscalibration completely: for the same animal,
+  phase, height and aircraft, a May–September strike has 25–33% lower odds of damage than a winter strike.
+- **Decision (Claude, under the user's standing loop instruction):** adopt. Small but clear gain, a calibration
+  failure fixed, 11 interpretable parameters, and it answers the client's "when" question.

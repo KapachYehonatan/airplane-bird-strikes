@@ -170,14 +170,13 @@
 - **Baseline:** no-skill (training-fold damage rate): log loss 0.2461, PR-AUC 0.066. (log: 2026-11-28 Q2 Step 1)
 - **Current best:** logistic GLMM = the Step 1 fixed terms (categorical size, phase group, airborne height band with
   0–100 ft as the reference for all non-airborne reports, aircraft mass class, number struck, time of day, year) +
-  random intercepts for species (τ̂ ≈ 1.07) and operator (τ̂ ≈ 0.53), variational Bayes (adopted 2026-11-28, Step 3).
-  Out-of-fold log loss 0.1777 (skill 0.278), AUC 0.852, PR-AUC 0.441, calibration 1.023. With operator in, aircraft
-  mass class 1–2 is about 1.6x class 4 (was 4x without it): most of the small-aircraft effect was owner-type
-  reporting. (log: 2026-11-28 Q2 Steps 2–3)
-- **Previous bests:** species model 0.1803 (Step 2); logistic 0.1902, AUC 0.815 (Step 1).
-- **Known weaknesses:** to be re-diagnosed after Step 3. Seen: under-forecast of 2–3% overall (small animals 1.058).
+  month + random intercepts for species (τ̂ ≈ 1.05) and operator (τ̂ ≈ 0.52), variational Bayes (adopted 2026-11-28,
+  Step 4). Out-of-fold log loss 0.1772 (skill 0.280), AUC 0.853, PR-AUC 0.443, calibration 1.024 (1.01–1.03 in every
+  month). (log: 2026-11-28 Q2 Steps 2–4)
+- **Previous bests:** operator model 0.1777 (Step 3); species model 0.1803 (Step 2); logistic 0.1902 (Step 1).
+- **Known weaknesses:** at the flexible benchmark before month (LightGBM ties). To be re-diagnosed after Step 4.
 - **Code:** step and diagnostics scripts as run in `results/step_runs/` (`q2_*`).
-- **Next step:** `diagnose-model` on the operator model.
+- **Next step:** `diagnose-model` on the month model.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
