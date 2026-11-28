@@ -588,3 +588,19 @@
   phase, height and aircraft, a May–September strike has 25–33% lower odds of damage than a winter strike.
 - **Decision (Claude, under the user's standing loop instruction):** adopt. Small but clear gain, a calibration
   failure fixed, 11 interpretable parameters, and it answers the client's "when" question.
+
+## 2026-11-28 Diagnostics (exploratory): Q2 month model, and the decision to stop
+- **Data:** Step 4 out-of-fold predictions; LightGBM with species and operator on the same folds; offset terms.
+- **Headroom:** LightGBM with the same information is worse than the model (log loss 0.1777 vs 0.1772, +0.3%
+  [−0.3, +0.9]); with the omitted features also +0.3%. The model is at or above the flexible benchmark.
+- **Calibration:** 1.00–1.06 in every size, phase, aircraft, height, year and month level; intercept and slope
+  recalibration would explain 0.015% and 0.028% of deviance.
+- **Remaining signals (net of noise, in-sample):** airport 0.72% (not testable under airport-grouped CV; mostly
+  reporting practice); aircraft mass × phase 0.37% and size × height 0.15% (LightGBM, which captures interactions,
+  found no out-of-fold gain); everything else ≤ 0.1%; month and season now at noise level.
+- **Next-step decision (Claude, under the user's loop instruction): stop.** The flexible benchmark no longer beats
+  the model, calibration is within a few percent everywhere, and every remaining signal is either untestable
+  (airport), not transferable out of fold (interactions), or at noise. Next: consolidate the month model into the
+  project and run the one-time confirmation on Jan–Aug 2026.
+- **Loop summary (out-of-fold log loss):** no-skill 0.2461 → logistic 0.1902 (Step 1) → + species 0.1803 (Step 2,
+  −5.2%) → + operator 0.1777 (Step 3, −1.5%) → + month 0.1772 (Step 4, −0.3%). AUC 0.815 → 0.853, PR-AUC 0.380 → 0.443.

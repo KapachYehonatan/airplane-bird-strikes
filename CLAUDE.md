@@ -174,9 +174,13 @@
   Step 4). Out-of-fold log loss 0.1772 (skill 0.280), AUC 0.853, PR-AUC 0.443, calibration 1.024 (1.01–1.03 in every
   month). (log: 2026-11-28 Q2 Steps 2–4)
 - **Previous bests:** operator model 0.1777 (Step 3); species model 0.1803 (Step 2); logistic 0.1902 (Step 1).
-- **Known weaknesses:** at the flexible benchmark before month (LightGBM ties). To be re-diagnosed after Step 4.
+- **Known weaknesses** (log: 2026-11-28 Diagnostics, Q2 month model): at or above the flexible benchmark (LightGBM
+  +0.3% worse). Left: airport heterogeneity (≈ 0.7% in-sample; reporting practice; untestable in airport-grouped CV),
+  small interactions that don't transfer out of fold, a uniform 2–3% under-forecast (recalibration worth 0.03%).
+  Species and operator effects are exploratory (identification and reporting are selected by damage).
 - **Code:** step and diagnostics scripts as run in `results/step_runs/` (`q2_*`).
-- **Next step:** `diagnose-model` on the month model.
+- **Model search:** stopped 2026-11-28 (nothing left to improve meaningfully; see log).
+- **Next step:** consolidate the month model (`src/`, notebook 07), then the one-time confirmation on Jan–Aug 2026.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
