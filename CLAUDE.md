@@ -99,15 +99,20 @@ Define the CV, metric and comparison test with `/start-data-project` before any 
   It ranks airports by their *current* reported rate. (log: 2026-11-27 Step 3)
 - **Previous best:** EB (constant airport effect): CRPS 4.897, −13.2% [−17.5, −8.6] vs naive; calibration 1.054;
   coverage 0.933. (log: 2026-11-27 Step 1)
-- **Known weaknesses:** EB's diagnostics (log: 2026-11-27 Diagnostics) are superseded; the random walk fixed airport
-  drift and the national calibration. To be re-diagnosed. Seen in Step 3: lowest forecast decile under-forecast
-  (1.483); 2020 over-forecast (0.939); gain concentrated at big hubs (better at 47.7% of airports).
+- **Known weaknesses** (log: 2026-11-27 Diagnostics, random-walk EB):
+  1. National year shocks (1.1% of out-of-fold deviance): ±4–6% a year, zero mean; the intervals ignore
+     national-level uncertainty.
+  2. Variance shape: intervals too narrow below ~25 strikes a year (variance ratio 1.3–1.8), too wide for the largest
+     airports (0.53); coverage still 0.948 overall.
+  3. Slightly too extreme forecasts: calibration slope 0.975; smallest forecasts under-forecast (1.48), 1.2% of CRPS.
+  4. Island airports: coverage 0.83–0.91.
+  - Headroom: LightGBM is worse than the random walk; covariates, traffic change and recency add ≤ 0.14% each.
 - **Code:** step scripts as run are archived in `results/step_runs/`; consolidate into `src/` and a notebook when the
   model search ends.
 - **Tried, not adopted:** Step 2, discounted EB (older years weighted λ^(T−t)): CRPS −1.20% [−3.10, +0.64],
   p = 0.197. Better point forecasts (deviance −8.3%) but intervals too wide (coverage 0.967), because a shared ψ
   absorbs the drift. The airport-level change is mostly in carcass-found reports (reporting effort).
-- **Next step:** `diagnose-model` on the random walk.
+- **Next step:** `next-step` (improve or stop and consolidate).
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,

@@ -247,3 +247,32 @@
 - **Now:** decisions are argued from the CRPS effect and CI, the secondary metrics, whether the diagnosed failure is
   fixed, and the added complexity. Q1's goal: clearly better than naive, 95% coverage close to 0.95 overall and across
   sizes, confirmed once on the holdout.
+
+## 2026-11-27 Diagnostics (exploratory): random-walk EB
+- **Data:** Step 3 out-of-fold predictions (5 folds, test years 2019–2023, 2,580 airport-years); one-step-ahead
+  predictions inside each fold's training years; the LightGBM benchmark from the EB diagnostics. Holdout not used.
+- **Headroom:**
+  - CRPS 4.752; floor if the mean were known: 2.929 with NB(ψ̂) noise, 2.126 with Poisson noise (38% of CRPS above the
+    NB floor). That floor is not reachable: next year's airport rate also moves by the random-walk innovation
+    (σ̂ ≈ 0.24), which history cannot predict.
+  - LightGBM (airport history, traffic mix, location) is now worse than the random walk: deviance 3.650 vs 3.555,
+    +0.096 [−0.050, 0.244]. The features add nothing beyond the current model.
+- **Bias vs variance:** in-sample one-step deviance 3.41–3.49 per fold vs CV 3.16–4.11, no systematic gap: no
+  overfitting.
+- **Findings (ranked):**
+  1. **National year shocks (1.1% of out-of-fold deviance).** log(obs/forecast) by test year −0.003, −0.063, +0.055,
+     −0.044, +0.016: zero-mean shocks of ±4–6% (2020 COVID and its rebound), no trend left. The forecast carries the
+     national level flat with no uncertainty → national-level uncertainty in the intervals (e.g. a random walk on
+     the national level); the means can't be improved much.
+  2. **Variance shape.** Squared error / predictive variance 1.3–1.8 for forecasts below about 25 strikes, 0.99 at
+     ~45 and 0.53 for the largest decile; 95% coverage 0.907–0.977 by decile, 0.988 at the largest. A single NB ψ
+     makes intervals too narrow for small and mid airports, too wide for the largest → dispersion model
+     (variance ∝ mean^p or size-dependent ψ). Coverage stays near nominal overall (0.948), so the cost is modest.
+  3. **Forecasts slightly too extreme.** Calibration slope 0.975 [0.962, 0.988]; lowest forecast decile observed/
+     forecast 1.483 (258 airport-years, forecast 0.59 vs observed 0.87 strikes), largest 0.981. Only 1.2% of total
+     CRPS → more shrinkage at the smallest airports; low priority.
+  4. **Island airports.** 95% coverage 0.829 (territories), 0.914 (Hawaii); 70 airport-years → segment term, low
+     priority.
+  5. **Nothing else.** Recency 0.006%, traffic change 0.02%, every traffic-mix, size and location term ≤ 0.14%.
+- **Stability and influence:** $\hat k$ 0.72–0.78, $\hat\psi$ 51–79, σ̂ 0.21–0.25. The top 10 airports carry 15.1% of
+  CRPS (DEN 2.8%, DFW 2.0%, DTW 1.7%, IWA 1.6%).
