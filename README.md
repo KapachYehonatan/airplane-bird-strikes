@@ -8,7 +8,7 @@ and wildlife in the US from 1990 to 2026. It ranks airports fairly by risk, find
 and cost, tests two natural experiments, and forecasts monthly strikes so airports can plan
 wildlife-control staffing.
 
-> Status: data pipeline, EDA and the airport ranking model are done (confirmed on the 2024–25 holdout). The damage model is next.
+> Status: data pipeline, EDA, the airport ranking (Q1) and the damage model (Q2) are done and confirmed on held-out data. Cost modelling (Q3) is next.
 
 ## Data
 
@@ -75,11 +75,35 @@ From [05_airport_ranking](notebooks/05_airport_ranking.ipynb) (516 towered airpo
 
 ![Forecast vs observed strike rate](results/figures/05_rate_forecast_vs_observed.png)
 
+## What drives damage when a strike happens
+
+From [07_damage_model](notebooks/07_damage_model.ipynb) (98,061 airplane strike reports with a known damage level,
+2016–2025; confirmed once on January–August 2026):
+
+- **Model:** a logistic mixed model of the chance that a reported strike damaged the aircraft. Fixed effects are animal
+  size, number of animals struck, flight phase, height, aircraft mass class, time of day, year and month, plus random
+  effects for species and operator. It was built step by step from a logistic baseline; each step is in
+  [results/analysis_log.md](results/analysis_log.md).
+- **Quality:**
+  - Cross-validation (by airport): AUC 0.854, log loss 28% below the base rate.
+  - Unseen 2026: AUC 0.826, PR-AUC 0.37 against a base rate of 0.05, calibrated (observed / predicted 0.99).
+- **What goes with damage, other factors equal** (confirmed on 2026 unless noted):
+  - **Animal:** medium animals about 9x and large about 11x the odds of small ones. Species matter beyond size:
+    deer, vultures and teal are far worse than their size class, ground mammals and small songbirds far safer.
+  - **Several animals at once:** about 1.9x for 2–10 animals.
+  - **Height:** about 2–2.6x above 1,000 ft and 7x above 10,000 ft, compared with strikes at 0–100 ft.
+  - **Aircraft:** small aircraft (mass classes 1–2) about 1.6–2.5x airliners. Without adjusting for the operator
+    this looked like 4x: private and business owners mainly report strikes that caused damage.
+  - **Climb and season** (direction confirmed, not significant on eight months of 2026): climb about 1.9x ground;
+    May–September about 25–30% lower odds than winter.
+- **Caveats:** these are associations among reported, inspected strikes. Species identification and operator reporting
+  are partly selected by damage, so species and operator effects mix risk with reporting practice.
+
 ## Analysis plan
 
 1. **EDA and data quality:** seasonality, time of day, altitude profile and top species, with an open look at reporting bias.
 2. **Fair airport ranking:** ✅ done, as a random-walk empirical-Bayes model of strikes per operation with a 1-year-ahead forecast (see above).
-3. **What causes damage?** A logistic regression of P(damage) on species mass, flight phase, altitude, engine count and aircraft type, reported as odds ratios with confidence intervals.
+3. **What causes damage?** ✅ done, as a logistic mixed model with species and operator effects (see above).
 4. **Cost modeling:** repair costs are heavy-tailed, so a log-normal or Tweedie model, used to estimate expected annual loss per airport.
 5. **Quasi-experiments:**
    - Interrupted time series: did reporting jump after the "Miracle on the Hudson" landing in January 2009?

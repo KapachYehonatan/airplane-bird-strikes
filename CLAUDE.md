@@ -52,8 +52,8 @@
   used 2024–25 as its holdout, so 2024–25 airport strike counts and that model's results on them are known
   (95% coverage 0.84, national level under-forecast by 7%). The EDA notebooks also covered 2024–25 before they
   were rerun without the holdout. Only 2026 has never been analysed. Report this with any result on the holdout.
-- **Used:** 2024–2025 by Q1 on 2026-11-28 (Step 4, final confirmation of the random-walk model). Q2 uses 2024–25 as
-  training data and confirms on Jan–Aug 2026, the only never-analysed data.
+- **Used:** 2024–2025 by Q1 on 2026-11-28 (Step 4, final confirmation of the random-walk model). Q2 used 2024–25 as
+  training data and Jan–Aug 2026 for its one-time confirmation (2026-11-28); 2026 is now used too.
 
 ### Q1 Airport ranking and forecast (approved 2026-11-27, closed 2026-11-28)
 - **Type:** prediction. The estimand is each airport's strike rate per operation in the next year; the 1-year-ahead
@@ -91,7 +91,7 @@
 - **Goal for Q1 (judged, not thresholded):** forecasts clearly better than the naive forecast on CRPS, with 95%
   intervals whose coverage is close to 0.95 overall and across airport sizes; then confirmed once on the holdout.
 
-### Q2 What drives damage when a strike happens? (approved 2026-11-28)
+### Q2 What drives damage when a strike happens? (approved 2026-11-28, closed 2026-11-28)
 - **Type:** explanation with prediction. Which strike characteristics are associated with any damage, and how
   strongly (odds ratios or average risk differences), conditional on a reported, inspected airplane strike.
   Association, not causal effect. Why: the client needs to know which situations and animals make a strike costly.
@@ -163,7 +163,10 @@
   p = 0.197. Better point forecasts (deviance −8.3%) but intervals too wide (coverage 0.967), because a shared ψ
   absorbs the drift. The airport-level change is mostly in carcass-found reports (reporting effort).
 
-### Q2
+### Q2 (closed 2026-11-28)
+- **Confirmation (Jan–Aug 2026, used once):** out-of-time log-loss skill 0.254, AUC 0.826, PR-AUC 0.369, calibration
+  0.99; final vs logistic −5.2% [−6.9, −3.4]. Refit on 2026: size, number struck, height and aircraft class replicate
+  (q ≤ 0.02); phase and season keep direction but are not significant; "unknown" levels do not replicate.
 - **Protocol:** approved 2026-11-28.
 - **EDA:** done 2026-11-28 (log entry "EDA (exploratory): Q2 damage on airplane strike reports", notebook 06);
   98,061 reports, 6.7% with damage.
@@ -180,7 +183,7 @@
   Species and operator effects are exploratory (identification and reporting are selected by damage).
 - **Code:** step and diagnostics scripts as run in `results/step_runs/` (`q2_*`).
 - **Model search:** stopped 2026-11-28 (nothing left to improve meaningfully; see log).
-- **Next step:** the one-time confirmation on Jan–Aug 2026 (plan in the log).
+- **Next question:** Q3, cost modelling (protocol proposed).
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,

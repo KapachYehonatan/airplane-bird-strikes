@@ -634,3 +634,50 @@
   2–10 struck 1.9, 11+ 4.9 [3.4, 7.0]; climb 1.9, en route 2.0 (vs ground); airborne > 10,000 ft 6.8 [5.1, 9.1],
   1,001–10,000 ft 2.4–2.6 (vs 0–100 ft); aircraft mass class 1–2 1.6 (vs 4); May–September 0.68–0.76 (vs January).
   Tables in `results/tables/07_*.csv`.
+
+## 2026-11-28 Q2 Step 5 plan: one-time confirmation on Jan–Aug 2026 (pre-specified before loading 2026)
+- **Question:** Do the final model's predictive quality and its main effects hold on data never analysed?
+- **Data:** airplane reports with a known damage level, January–August 2026 (10,076 reports, 3,251 airport groups;
+  September onward incomplete). Loaded here only.
+- **Part A — out-of-time prediction:** the final model, the Step 1 logistic model and no-skill, each fitted once on
+  all of 2016–2025, predict 2026. The unseen year level is set to 2025 (carried forward); unseen species and operators
+  get effect 0. Metrics: log loss (primary), AUC, PR-AUC, calibration (overall, slope, by month, size and phase).
+  Comparisons: paired bootstrap over airport groups (B = 10,000, seed 42; AUC/PR-AUC/calibration CIs from 2,000).
+  Judged against the CV estimates (log-loss skill 0.281, AUC 0.854, calibration 1.00).
+- **Part B — confirmatory effects:** the frozen specification refitted on 2026 alone (year term dropped: one year;
+  month levels January–August, reference January), Laplace fit. 95% CIs: percentile bootstrap over airport groups
+  (B = 200, seed 42, groups resampled as case weights). Joint test per factor: Wald with the bootstrap covariance;
+  Benjamini–Hochberg FDR across factors. Each OR compared with the 2016–2025 estimate (direction, overlap, size).
+- **Pre-specified checks:** (1) calibration by month, size and phase in 2026; (2) reports with unknown animal size
+  (41% of 2026 vs 23% before): calibration and OR in that group; (3) species replication: correlation of species
+  effects (2016–2025 fit vs 2026 refit) for species with ≥ 30 reports in 2026.
+- **Expected limits:** no autumn months; only 612 medium and 296 large animals, 94 en-route and 24 flock (11+)
+  strikes in 2026, so those CIs will be wide; this is a single, final use of 2026.
+
+## 2026-11-28 Q2 Step 5: Confirmation on Jan–Aug 2026 (run once)
+- **Plan:** as pre-specified in the entry above. **Deviations:** none. The 2026 damage share is 4.8% (2016–2025: 6.7%).
+- **Part A — out-of-time prediction (10,076 reports, 484 damaging):**
+
+| | No-skill | Logistic | Final |
+|---|---|---|---|
+| Log loss | 0.1959 | 0.1542 | 0.1462 |
+| Skill | 0 | 0.213 | 0.254 (CV 0.281) |
+| AUC | 0.500 | 0.792 | 0.826 [0.803, 0.848] (CV 0.854) |
+| PR-AUC | 0.048 | 0.311 | 0.369 [0.324, 0.421] |
+| Calibration | 0.716 | 0.963 | 0.990 [0.902, 1.078], slope 0.987 |
+
+  - Final − logistic −0.0080 [−0.0105, −0.0053], −5.2% [−6.9, −3.4]; final − no-skill −25.4% [−28.9, −21.9]; p < 0.0002.
+  - Calibration by segment: month 0.87–1.21 (June 1.21); size small 0.90, medium 1.14, large 1.01, unknown 0.94;
+    phase ground 1.24, unknown 0.71, others 0.94–1.01.
+- **Part B — frozen specification refitted on 2026 (bootstrap over airports, B = 200; BH across factors):**
+  size q < 0.001 (large 17.0 [14.9, 34.5], medium 8.5 [6.6, 16.7]); number struck q < 0.001 (2–10 1.58 [1.13, 2.44];
+  11+ not estimable, 24 reports); height q = 0.021 (1,001–3,000 ft 1.98 [1.16, 3.27], > 10,000 ft 5.8 [1.1, 15.4]);
+  aircraft mass q = 0.010 (class 1 2.53 [1.41, 3.77], class 2 2.47 [1.30, 4.20]); phase q = 0.24 (climb 1.72
+  [0.90, 2.75]); month q = 0.39 (May–August 0.62–0.87); time of day q = 0.92. The "unknown" levels did not replicate
+  (size unknown 2.04 → 0.94, phase unknown 2.12 → 0.95). Species effects: r = 0.56 (Spearman 0.51) over 38 species
+  with ≥ 30 reports in 2026. Table: `results/tables/07_confirmation_2026_effects.csv`.
+- **Answer:** confirmed. Predictive quality transfers to unseen data with a modest drop (AUC 0.826 vs 0.854) and stays
+  calibrated; the physical effects (animal size, multiple animals, height, small aircraft) replicate with overlapping
+  intervals; phase and season keep their direction but are not significant on eight months; the "unknown" effects
+  behave like reporting artefacts. 2026 is now used.
+- **Decision:** Q2 closed (user asked to finish Q2, 2026-11-28).

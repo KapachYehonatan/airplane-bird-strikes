@@ -66,10 +66,10 @@ def fit_logistic(train, formula=LOGISTIC_FORMULA):
     return smf.glm(formula, data=train, family=sm.families.Binomial()).fit()
 
 
-def _joint_mode(y, X, Z, scale, start):
+def _joint_mode(y, X, Z, scale, start, weights):
     """Joint mode of the fixed effects beta and the scaled random effects v (b = scale * v) for fixed scales.
 
-    Maximises the penalized log-likelihood  sum(y*eta - log(1 + exp(eta))) - v'v / 2  by Newton steps with step
+    Maximises the penalized log-likelihood  sum(w * (y*eta - log(1 + exp(eta)))) - v'v / 2  by Newton steps with step
     halving. Returns the mode, the penalized log-likelihood, log det of the random-effect block of the Hessian
     (for the Laplace approximation) and the full negative Hessian (for standard errors).
     """
@@ -80,13 +80,13 @@ def _joint_mode(y, X, Z, scale, start):
 
     def objective(t):
         eta = A @ t
-        return np.sum(y * eta - np.logaddexp(0, eta)) - 0.5 * np.sum(penalty * t ** 2)
+        return np.sum(weights * (y * eta - np.logaddexp(0, eta))) - 0.5 * np.sum(penalty * t ** 2)
 
     value = objective(theta)
     for _ in range(50):
         mu = 1 / (1 + np.exp(-(A @ theta)))
-        grad = A.T @ (y - mu) - penalty * theta
-        hessian = (A.T @ sp.diags(mu * (1 - mu)) @ A).toarray() + np.diag(penalty) + 1e-8 * np.eye(len(theta))
+        grad = A.T @ (weights * (y - mu)) - penalty * theta
+        hessian = (A.T @ sp.diags(weights * mu * (1 - mu)) @ A).toarray() + np.diag(penalty) + 1e-8 * np.eye(len(theta))
         step = cho_solve(cho_factor(hessian), grad)
         for _ in range(30):
             new_value = objective(theta + step)
@@ -97,12 +97,12 @@ def _joint_mode(y, X, Z, scale, start):
         if abs(value - old_value) < 1e-8 * (1 + abs(value)):
             break
     mu = 1 / (1 + np.exp(-(A @ theta)))
-    hessian = (A.T @ sp.diags(mu * (1 - mu)) @ A).toarray() + np.diag(penalty)
+    hessian = (A.T @ sp.diags(weights * mu * (1 - mu)) @ A).toarray() + np.diag(penalty)
     log_det = 2 * np.sum(np.log(np.diag(np.linalg.cholesky(hessian[p:, p:]))))
     return theta, value, log_det, hessian
 
 
-def fit_glmm(train, formula=FORMULA, random=RANDOM):
+def fit_glmm(train, formula=FORMULA, random=RANDOM, weights=None):
     """Fit the logistic GLMM with independent random intercepts by the Laplace approximation.
 
     For given random-effect SDs (tau) the fixed and random effects are the joint mode of the penalized likelihood
@@ -113,6 +113,7 @@ def fit_glmm(train, formula=FORMULA, random=RANDOM):
         train: Reports with the model columns.
         formula: Fixed-effect formula.
         random: {component name: grouping column} for the random intercepts.
+        weights: Optional case weights (e.g. bootstrap counts); default 1 per report.
 
     Returns:
         Dict with the fixed effects (beta) and their covariance (conditional on tau), the random effects per grouping
@@ -120,6 +121,7 @@ def fit_glmm(train, formula=FORMULA, random=RANDOM):
     """
     y, X = patsy.dmatrices(formula, train, return_type="dataframe")
     y = y.to_numpy().ravel()
+    weights = np.ones(len(y)) if weights is None else np.asarray(weights, dtype=float)
     blocks, levels = [], {}
     for column in random.values():
         codes, uniques = pd.factorize(train[column])
@@ -131,11 +133,12 @@ def fit_glmm(train, formula=FORMULA, random=RANDOM):
     p = X.shape[1]
 
     # Start from the plain logistic fit; each tau evaluation warm-starts from the previous mode
-    beta_start = sm.GLM(y, X.to_numpy(), family=sm.families.Binomial()).fit().params
+    beta_start = sm.GLM(y, X.to_numpy(), family=sm.families.Binomial(), freq_weights=weights).fit().params
     state = {"theta": np.r_[beta_start, np.zeros(Z.shape[1])]}
 
     def negative_laplace(log_tau):
-        theta, value, log_det, _ = _joint_mode(y, X.to_numpy(), Z, np.repeat(np.exp(log_tau), sizes), state["theta"])
+        theta, value, log_det, _ = _joint_mode(y, X.to_numpy(), Z, np.repeat(np.exp(log_tau), sizes), state["theta"],
+                                               weights)
         state["theta"] = theta
         return -(value - 0.5 * log_det)
 
@@ -143,7 +146,7 @@ def fit_glmm(train, formula=FORMULA, random=RANDOM):
                                options={"xatol": 1e-3, "fatol": 1e-3})
     tau = np.exp(search.x)
     scale = np.repeat(tau, sizes)
-    theta, _, _, hessian = _joint_mode(y, X.to_numpy(), Z, scale, state["theta"])
+    theta, _, _, hessian = _joint_mode(y, X.to_numpy(), Z, scale, state["theta"], weights)
     covariance = np.linalg.inv(hessian)
     beta = pd.Series(theta[:p], index=X.columns)
     effects, start = {}, p
