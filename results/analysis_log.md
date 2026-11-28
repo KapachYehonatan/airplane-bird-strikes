@@ -604,3 +604,33 @@
   project and run the one-time confirmation on Jan–Aug 2026.
 - **Loop summary (out-of-fold log loss):** no-skill 0.2461 → logistic 0.1902 (Step 1) → + species 0.1803 (Step 2,
   −5.2%) → + operator 0.1777 (Step 3, −1.5%) → + month 0.1772 (Step 4, −0.3%). AUC 0.815 → 0.853, PR-AUC 0.380 → 0.443.
+
+## 2026-11-28 Fitter comparison for the Q2 final model (implementation, not a model change)
+- **Why:** the variational fit (statsmodels `BinomialBayesMixedGLM.fit_vb`, dense BFGS over ~2,300 variational
+  parameters) took 6–9 minutes per fold; the user judged that unreasonable for a GLMM on ~80k rows.
+- **Compared on the same folds and model:** variational Bayes with L-BFGS-B, and a Laplace approximation (lme4-style
+  penalized IRLS with sparse random-effect design; random-effect SDs maximise the Laplace marginal likelihood by
+  Nelder–Mead).
+- **Result:**
+  - Fold 0: variational L-BFGS-B 149 s, predictions identical to the current fit (max |Δp| 0.002). Laplace 18 s,
+    τ̂ 1.033 / 0.497 vs 1.035 / 0.500, mean |Δp| 0.0016 (max 0.047).
+  - All folds, Laplace: 18–44 s per fold; out-of-fold log loss 0.1771 vs 0.1772 (−0.08% [−0.14, −0.02]); AUC 0.854
+    vs 0.853; PR-AUC 0.443 vs 0.443; calibration 1.001 vs 1.024 (the 2% under-forecast was a variational artefact).
+  - Fixed effects agree closely except the size-class ORs and intercept (fold 0: large 11.2 vs 12.9, medium 8.6 vs
+    9.8), which trade off against the average species effect within each size class; size ORs are weakly identified
+    once species is in the model.
+- **Recommendation:** switch the project fitter to Laplace (same model, 10–25x faster, slightly better calibrated).
+- **Decision:** the user switched the project fitter to Laplace (2026-11-28).
+
+## 2026-11-28 Consolidation of the Q2 model into the project
+- **Code:** `src/damage_model.py` (model columns, folds, Step 1 logistic, Laplace GLMM fit and prediction, fixed-effect
+  table) and `src/scoring.py::grouped_bootstrap`; tests in `tests/test_damage_model.py` (incl. recovery of simulated
+  effects by the Laplace fitter); 36 tests pass.
+- **Notebook `07_damage_model.ipynb`** (runs in about 6 minutes): reproduces no-skill 0.2461 and logistic 0.1902 (Step 1)
+  and the Laplace refit of Step 4: log loss 0.1771, AUC 0.854, PR-AUC 0.443, calibration 1.001, slope 0.995.
+  Final vs logistic −0.0131 [−0.0146, −0.0117], −6.9% [−7.7, −6.1]; vs no-skill −28.0% [−29.2, −26.8].
+- **Effects (full 2016–2025 fit, exploratory; Wald intervals conditional on τ̂, too narrow):** τ̂ species 1.05,
+  operator 0.53. Medium 8.7 [6.5, 11.7], large 10.7 [7.6, 15.0] (vs small; weakly identified once species is in);
+  2–10 struck 1.9, 11+ 4.9 [3.4, 7.0]; climb 1.9, en route 2.0 (vs ground); airborne > 10,000 ft 6.8 [5.1, 9.1],
+  1,001–10,000 ft 2.4–2.6 (vs 0–100 ft); aircraft mass class 1–2 1.6 (vs 4); May–September 0.68–0.76 (vs January).
+  Tables in `results/tables/07_*.csv`.

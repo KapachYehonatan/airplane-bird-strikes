@@ -170,9 +170,9 @@
 - **Baseline:** no-skill (training-fold damage rate): log loss 0.2461, PR-AUC 0.066. (log: 2026-11-28 Q2 Step 1)
 - **Current best:** logistic GLMM = the Step 1 fixed terms (categorical size, phase group, airborne height band with
   0–100 ft as the reference for all non-airborne reports, aircraft mass class, number struck, time of day, year) +
-  month + random intercepts for species (τ̂ ≈ 1.05) and operator (τ̂ ≈ 0.52), variational Bayes (adopted 2026-11-28,
-  Step 4). Out-of-fold log loss 0.1772 (skill 0.280), AUC 0.853, PR-AUC 0.443, calibration 1.024 (1.01–1.03 in every
-  month). (log: 2026-11-28 Q2 Steps 2–4)
+  month + random intercepts for species (τ̂ ≈ 1.05) and operator (τ̂ ≈ 0.53), fitted by the Laplace approximation (Step 4;
+  fitter switched from variational Bayes 2026-11-28). Out-of-fold log loss 0.1771 (skill 0.281), AUC 0.854, PR-AUC
+  0.443, calibration 1.001. Code `src/damage_model.py`, notebook 07. (log: 2026-11-28 Q2 Steps 2–4, fitter comparison)
 - **Previous bests:** operator model 0.1777 (Step 3); species model 0.1803 (Step 2); logistic 0.1902 (Step 1).
 - **Known weaknesses** (log: 2026-11-28 Diagnostics, Q2 month model): at or above the flexible benchmark (LightGBM
   +0.3% worse). Left: airport heterogeneity (≈ 0.7% in-sample; reporting practice; untestable in airport-grouped CV),
@@ -180,7 +180,7 @@
   Species and operator effects are exploratory (identification and reporting are selected by damage).
 - **Code:** step and diagnostics scripts as run in `results/step_runs/` (`q2_*`).
 - **Model search:** stopped 2026-11-28 (nothing left to improve meaningfully; see log).
-- **Next step:** consolidate the month model (`src/`, notebook 07), then the one-time confirmation on Jan–Aug 2026.
+- **Next step:** the one-time confirmation on Jan–Aug 2026 (plan in the log).
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
