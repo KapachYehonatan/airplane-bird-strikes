@@ -167,7 +167,15 @@
 - **Protocol:** approved 2026-11-28.
 - **EDA:** done 2026-11-28 (log entry "EDA (exploratory): Q2 damage on airplane strike reports", notebook 06);
   98,061 reports, 6.7% with damage.
-- **Next step:** `baseline` (no-skill and the logistic model).
+- **Baseline:** no-skill (training-fold damage rate): log loss 0.2461, PR-AUC 0.066. (log: 2026-11-28 Q2 Step 1)
+- **Current best:** logistic regression (categorical size, phase group, airborne height band with 0–100 ft as the
+  reference for all non-airborne reports, aircraft mass class, number struck, time of day, year): out-of-fold log loss
+  0.1902 (skill 0.227 [0.216, 0.238]), ROC-AUC 0.815 [0.807, 0.822], PR-AUC 0.380, calibration 1.000, slope 0.995.
+  Strongest effects: large animal OR 21.7, medium 7.0 (vs small); 11+ struck 5.7; mass class 1 4.2 (vs 4);
+  > 10,000 ft 5.9 (vs 0–100 ft). (log: 2026-11-28 Q2 Step 1)
+- **Open questions:** are phase and height both needed, or merged into one feature (user); can year go (q = 0.064).
+- **Code:** Step 1 script as run in `results/step_runs/q2_step1_baselines.py`.
+- **Next step:** `diagnose-model` on the logistic model.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,

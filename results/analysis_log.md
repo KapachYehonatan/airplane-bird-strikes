@@ -372,3 +372,51 @@
   3. Month (migration season) adds to size.
   4. An airport random effect improves log loss and calibration.
   5. A GBM finds structure the logistic model misses (flexible benchmark).
+
+## 2026-11-28 Q2 Step 1: Baselines for any damage
+- **Question:** Does a logistic model with the EDA's factors predict which strikes cause damage better than the
+  base rate?
+- **Motivation:** Q2 EDA findings 1, 4–6 (size dominates; non-linear height and aircraft class; falling damage share;
+  rare outcome).
+- **Plan (as approved):** no-skill (training-fold damage rate) vs unpenalised logistic regression with categorical
+  size, phase group, height band (airborne), aircraft mass class, number struck, time of day and year. 5-fold
+  GroupKFold by airport (seed 42; reports without an airport as their own groups). Primary metric log loss; also
+  ROC-AUC, PR-AUC, Brier (skill), log-loss skill, accuracy at 0.5, calibration. Paired bootstrap over airport groups
+  (B = 10,000, seed 42). Exploratory ORs from a full fit, SEs clustered by airport, BH across factor tests.
+- **Deviations:**
+  1. The first run did not converge: phase (reference ground) and height (reference "not airborne") both encoded the
+     airborne contrast, so the design was rank-deficient. The run was stopped; with the user's approval height was
+     recoded with 0–100 ft as the reference, also used for non-airborne reports (same model, identifiable). Rank 35
+     of 35; all folds converged.
+  2. No-skill ROC-AUC is 0.49, not 0.50, because its constant differs slightly between folds.
+  3. scikit-learn 1.9.1 installed into `.venv` and added to `requirements.txt` (as planned).
+- **Result (out-of-fold, 98,061 reports):**
+
+| Metric | No-skill | Logistic |
+|---|---|---|
+| Log loss | 0.2461 | 0.1902 |
+| Log-loss skill | 0 | 0.227 [0.216, 0.238] |
+| Brier / Brier skill | 0.0626 / 0 | 0.0504 / 0.195 [0.183, 0.207] |
+| ROC-AUC | 0.49 | 0.815 [0.807, 0.822] |
+| PR-AUC | 0.066 | 0.380 [0.362, 0.398] |
+| Accuracy at 0.5 | 0.933 | 0.938 |
+| Calibration | 1.000 | 1.000 [0.957, 1.044], slope 0.995 |
+
+  - **Logistic − no-skill log loss:** −0.0559 [−0.0602, −0.0519], p < 0.0002.
+- **Pre-specified checks:**
+  1. Calibration by year 0.996–1.004; by decile close throughout (top decile observed 0.340 vs predicted 0.344;
+     bottom 0.014 vs 0.011).
+  2. Per fold: AUC 0.806–0.819, log loss 0.183–0.201.
+  3. Operator clustering widens some CIs (approach/descent 1.24 [0.95, 1.62]; mass class 3 1.79 [1.03, 3.11]); all
+     factor joint tests stay significant.
+- **Effects (exploratory; ORs, airport-clustered 95% CIs):** size medium 7.0 [6.4, 7.7], large 21.7 [19.6, 24.1],
+  unknown 1.6 (vs small); struck 2–10 2.1 [1.9, 2.3], 11+ 5.7 [4.0, 8.0] (vs 1); mass class 1 4.2 [3.8, 4.7], 2 3.6
+  [3.2, 4.2], 3 1.8 [1.6, 2.0], 5 1.3 [0.98, 1.85] (vs 4); climb/departure 1.8 [1.6, 2.1], en route 1.9 [1.6, 2.3],
+  approach 1.2 [1.1, 1.4] (vs ground, at 0–100 ft); airborne height 101–500 1.25, 501–1,000 1.8, 1,001–3,000 2.2,
+  3,001–10,000 2.2, > 10,000 5.9 [4.4, 7.8] (vs 0–100 ft); dusk 1.24 [1.06, 1.45] (vs day). Joint tests significant
+  after BH for every factor except year (q = 0.064): the raw decline in damage share is explained by the other factors.
+- **Answer:** the logistic model clearly beats the base rate (log-loss skill 23%, AUC 0.815) and is well calibrated;
+  the top predicted-risk decile has 34% damage vs 1.4% in the bottom decile.
+- **Candidate steps raised:** whether phase and height are both needed or should be merged into one feature (user,
+  2026-11-28); whether the year term can be dropped.
+- **Decision:** the user adopted the logistic model as Q2's current best (2026-11-28); next `diagnose-model`.
