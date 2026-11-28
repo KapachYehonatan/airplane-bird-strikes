@@ -518,3 +518,37 @@
      negligible share of the loss.
   5. **Nothing else:** engines, warned, sky, precipitation, species-known × size all at noise level.
 - **Stability:** τ̂ 1.02–1.09 across folds; the top 10 airports carry 13.0% of the log loss.
+
+## 2026-11-28 Q2 next step: operator random intercept (Step 3)
+- **Decision (next-step):** continue; the user asked for a diagnose → decide → fix loop until nothing is left to
+  improve meaningfully, and gave standing approval to plan and run each step. The largest remaining failure is
+  operator heterogeneity (≈ 1.1% net, in-sample bound). Operators span airports (162 at ≥ 5 airports), so their
+  effects transfer to held-out airports. An airport effect cannot be tested under airport-grouped CV (every test
+  airport is unseen, so its effect would be 0).
+- **Plan (pre-specified before running):** species model + operator random intercept $v_o \sim N(0, \tau_o^2)$ (386
+  operators; missing operator as its own group); variational Bayes as in Step 2; same folds; comparator the Step 2
+  out-of-fold predictions. Primary: mean log loss, paired bootstrap over airport groups (B = 10,000, seed 42); AUC,
+  PR-AUC and calibration CIs from the first 2,000 draws (compute). Judged on the gain and its CI against the cost of
+  one variance and ~380 shrunk effects. Checks: (1) τ̂ per fold and the operator effects; (2) calibration by size,
+  aircraft mass class and year; (3) whether fixed effects (especially aircraft mass class, which follows fleets)
+  change. Caveat fixed in advance: operator effects mainly describe inspection and reporting practice.
+
+## 2026-11-28 Q2 Step 3: Operator random intercept
+- **Plan:** as pre-specified in the entry above.
+- **Deviations:** none. All 5 folds converged (τ̂_species 1.02–1.08, τ̂_operator 0.50–0.54).
+- **Result (out-of-fold):** log loss 0.1777 vs 0.1803 (species model), −0.0026 [−0.0034, −0.0020], −1.46%
+  [−1.88, −1.12], p < 0.0002. AUC 0.852 [0.845, 0.859] vs 0.844; PR-AUC 0.441 [0.422, 0.459] vs 0.430; log-loss skill
+  0.278; calibration 1.023 [0.993, 1.054], slope 0.981.
+- **Checks:**
+  1. Full fit τ̂_operator 0.533 (τ̂_species 1.068). Operators with ≥ 300 reports: lowest FedEx 0.28, Piedmont 0.39,
+     Southwest 0.50, PSA 0.50, Envoy 0.56, American 0.61; highest privately owned 2.13, business 1.83, government
+     1.47, missing 1.21, Frontier 1.15.
+  2. Calibration unchanged in pattern: by size 1.007–1.058 (small 1.058), by year 1.014–1.029.
+  3. Aircraft mass class ORs fall sharply: class 1 4.14 → 1.62, class 2 3.70 → 1.61, class 3 1.85 → 1.22 (vs class 4);
+     other fixed effects move ≤ 12% (height > 10,000 ft 6.30 → 6.64).
+- **Answer:** the operator effect improves prediction by 1.5%. It absorbs most of the aircraft-class effect: general
+  aviation owner groups (private, business) carry the highest operator effects, airlines the lowest, consistent with
+  airlines reporting all strikes and private owners mainly damaging ones.
+- **Decision (Claude, under the user's standing loop instruction):** adopt. The gain is clear, and adjusting for
+  operator removes part of the outcome-dependent reporting selection from the strike-characteristic effects. Aircraft
+  vulnerability must now be read net of owner type (class 1–2 about 1.6x class 4, not 4x).

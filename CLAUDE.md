@@ -168,21 +168,16 @@
 - **EDA:** done 2026-11-28 (log entry "EDA (exploratory): Q2 damage on airplane strike reports", notebook 06);
   98,061 reports, 6.7% with damage.
 - **Baseline:** no-skill (training-fold damage rate): log loss 0.2461, PR-AUC 0.066. (log: 2026-11-28 Q2 Step 1)
-- **Current best:** logistic GLMM = the Step 1 logistic terms (categorical size, phase group, airborne height band
-  with 0–100 ft as the reference for all non-airborne reports, aircraft mass class, number struck, time of day, year)
-  + a species random intercept, $u_s \sim N(0, \tau^2)$, fitted by variational Bayes (adopted 2026-11-28). Out-of-fold
-  log loss 0.1803 (−5.2% [−5.8, −4.5] vs logistic; skill 0.267), ROC-AUC 0.844, PR-AUC 0.430, calibration 1.020,
-  slope 0.982; τ̂ ≈ 1.08. Species with the highest risk vs their size class: blue-winged teal, white-tailed deer, black
-  vulture; lowest: ground mammals, swallows, small passerines. Species effects are exploratory (identification is
-  selected by damage). (log: 2026-11-28 Q2 Step 2)
-- **Previous best:** logistic regression: log loss 0.1902, AUC 0.815. (log: 2026-11-28 Q2 Step 1)
-- **Known weaknesses** (log: 2026-11-28 Diagnostics, Q2 species model; net share of out-of-fold deviance):
-  1. Operator (~1.1%) and airport (~1.0%) heterogeneity, in-sample upper bounds: mostly reporting practice.
-  2. Interactions ≤ 0.4% each (aircraft mass × phase largest); LightGBM with species gains only 0.6%.
-  3. Season: month 0.3%; winter under-forecast 10–22%, summer over-forecast 4–13%.
-  4. Under-forecast of 2–3% for identified species (small identified 1.07); unknown-bird groups calibrated.
+- **Current best:** logistic GLMM = the Step 1 fixed terms (categorical size, phase group, airborne height band with
+  0–100 ft as the reference for all non-airborne reports, aircraft mass class, number struck, time of day, year) +
+  random intercepts for species (τ̂ ≈ 1.07) and operator (τ̂ ≈ 0.53), variational Bayes (adopted 2026-11-28, Step 3).
+  Out-of-fold log loss 0.1777 (skill 0.278), AUC 0.852, PR-AUC 0.441, calibration 1.023. With operator in, aircraft
+  mass class 1–2 is about 1.6x class 4 (was 4x without it): most of the small-aircraft effect was owner-type
+  reporting. (log: 2026-11-28 Q2 Steps 2–3)
+- **Previous bests:** species model 0.1803 (Step 2); logistic 0.1902, AUC 0.815 (Step 1).
+- **Known weaknesses:** to be re-diagnosed after Step 3. Seen: under-forecast of 2–3% overall (small animals 1.058).
 - **Code:** step and diagnostics scripts as run in `results/step_runs/` (`q2_*`).
-- **Next step:** `next-step`.
+- **Next step:** `diagnose-model` on the operator model.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
