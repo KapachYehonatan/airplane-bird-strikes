@@ -168,20 +168,19 @@
 - **EDA:** done 2026-11-28 (log entry "EDA (exploratory): Q2 damage on airplane strike reports", notebook 06);
   98,061 reports, 6.7% with damage.
 - **Baseline:** no-skill (training-fold damage rate): log loss 0.2461, PR-AUC 0.066. (log: 2026-11-28 Q2 Step 1)
-- **Current best:** logistic regression (categorical size, phase group, airborne height band with 0–100 ft as the
-  reference for all non-airborne reports, aircraft mass class, number struck, time of day, year): out-of-fold log loss
-  0.1902 (skill 0.227 [0.216, 0.238]), ROC-AUC 0.815 [0.807, 0.822], PR-AUC 0.380, calibration 1.000, slope 0.995.
-  Strongest effects: large animal OR 21.7, medium 7.0 (vs small); 11+ struck 5.7; mass class 1 4.2 (vs 4);
-  > 10,000 ft 5.9 (vs 0–100 ft). (log: 2026-11-28 Q2 Step 1)
-- **Known weaknesses** (log: 2026-11-28 Diagnostics, Q2 logistic; share of out-of-fold deviance):
-  1. Species within size class (≤ 5.9%, in-sample upper bound): size class is too coarse (pigeon, robin 3.2–3.4x
-     under-predicted). Species identification is selected by damage.
-  2. Airport (≤ 2.2%) and operator (≤ 1.6%) heterogeneity: inspection and reporting practice.
-  3. Season (0.6%): under-forecast November–April, over-forecast May–September, in every size class.
-  4. Interactions ≤ 0.4% each; LightGBM on the same features gains only 1.3%.
-  - Phase and height: both carry signal, and a combined feature adds nothing (0.065%). Year: not significant (q = 0.064).
-- **Code:** Step 1 and diagnostics scripts as run in `results/step_runs/` (`q2_*`).
-- **Next step:** `next-step`.
+- **Current best:** logistic GLMM = the Step 1 logistic terms (categorical size, phase group, airborne height band
+  with 0–100 ft as the reference for all non-airborne reports, aircraft mass class, number struck, time of day, year)
+  + a species random intercept, $u_s \sim N(0, \tau^2)$, fitted by variational Bayes (adopted 2026-11-28). Out-of-fold
+  log loss 0.1803 (−5.2% [−5.8, −4.5] vs logistic; skill 0.267), ROC-AUC 0.844, PR-AUC 0.430, calibration 1.020,
+  slope 0.982; τ̂ ≈ 1.08. Species with the highest risk vs their size class: blue-winged teal, white-tailed deer, black
+  vulture; lowest: ground mammals, swallows, small passerines. Species effects are exploratory (identification is
+  selected by damage). (log: 2026-11-28 Q2 Step 2)
+- **Previous best:** logistic regression: log loss 0.1902, AUC 0.815. (log: 2026-11-28 Q2 Step 1)
+- **Known weaknesses:** the logistic diagnostics are superseded for species; to be re-diagnosed. Seen in Step 2:
+  small-animal reports under-forecast by 5% (1.052); seasonal miss reduced but present (winter 1.10–1.22, summer
+  0.87–0.96); airport and operator heterogeneity not yet addressed.
+- **Code:** step and diagnostics scripts as run in `results/step_runs/` (`q2_*`).
+- **Next step:** `diagnose-model` on the species model.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,

@@ -455,3 +455,39 @@
   χ² 232 on 4 df, height χ² 229 on 6 df), so neither can be dropped without losing information.
 - **Stability:** odds ratios stable across folds (largest max/min ratio 1.76, for the 74 reports with unknown number
   struck; all main terms ≤ 1.25). The top 10 airports carry 13.5% of the log loss.
+
+## 2026-11-28 Q2 Step 2: Species effect shrunk toward the size class
+- **Question:** Does adding a species random intercept to the logistic model improve out-of-fold prediction of damage?
+- **Motivation:** Q2 diagnostics finding 1: species within size class (residual chi²/df 11.4; ≤ 5.9% of deviance).
+- **Plan (as approved):** logistic GLMM, Step 1 fixed terms plus a species random intercept, fitted by variational
+  Bayes (statsmodels `BinomialBayesMixedGLM`, fixed-effect prior SD 10) in each training fold; unseen species get 0.
+  Comparator: Step 1 out-of-fold predictions on the same folds. Mean log loss; paired bootstrap over airport groups
+  (B = 10,000, seed 42).
+- **Deviations:** a code bug (design-info lookup) stopped the first run before any result; fixed, method unchanged.
+- **Result (out-of-fold, 98,061 reports):**
+
+| Metric | Logistic | + Species effect |
+|---|---|---|
+| Log loss | 0.1902 | 0.1803 |
+| Log-loss skill | 0.227 | 0.267 [0.255, 0.279] |
+| ROC-AUC | 0.815 | 0.844 [0.837, 0.851] |
+| PR-AUC | 0.380 | 0.430 [0.412, 0.448] |
+| Calibration, slope | 1.000, 0.995 | 1.020 [0.983, 1.056], 0.982 |
+
+  - **Species − logistic:** −0.0098 [−0.0111, −0.0086], −5.18% [−5.81, −4.53], p < 0.0002.
+  - τ̂ 1.06, 1.09, 1.04, 1.02, 1.07 per fold (1.08 full fit); 42–75 test reports per fold had an unseen species.
+- **Pre-specified checks:**
+  1. Species ORs vs size class (full fit, n ≥ 30, approximate VB intervals): highest blue-winged teal 17.1 [9.7, 30.2]
+     (coded small), white-tailed deer 9.6 [7.0, 13.1], pectoral sandpiper 9.3, green-winged teal 7.3, black vulture 4.4
+     [3.3, 5.9]; lowest striped skunk 0.12, tree swallow 0.13, Virginia opossum 0.17, American pipit 0.18, red fox 0.20.
+     Shrinkage weight median 1.01 (10–90%: 0.66–1.6).
+  2. Species residual chi²/df 11.4 → 0.30; month calibration winter 1.17–1.29 → 1.10–1.22, summer 0.79–0.89 →
+     0.87–0.96; deciles still close (top 0.371 vs 0.364); small-animal reports now 1.052 (was 0.998).
+  3. Size ORs change meaning (typical species in class): large 21.7 → 13.1, medium 7.0 → 10.8, unknown 1.6 → 2.2;
+     phase, height, aircraft class and number struck within about 10% of Step 1.
+- **Answer:** the species effect clearly improves prediction (−5.2% log loss, AUC 0.815 → 0.844); species differ
+  strongly within size classes (τ ≈ 1.08), and the FAA size class mixes very different animals (deer and vultures vs
+  ground mammals; teal coded small).
+- **Caveat:** species identification is selected by damage, so species effects are exploratory and mix risk with
+  identification practice; VB intervals are approximate.
+- **Decision:** the user adopted the species model as Q2's current best (2026-11-28); next `diagnose-model`.
