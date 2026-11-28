@@ -165,7 +165,9 @@
 
 ### Q2
 - **Protocol:** approved 2026-11-28.
-- **Next step:** `eda` on the Q2 strike reports (2016–2025).
+- **EDA:** done 2026-11-28 (log entry "EDA (exploratory): Q2 damage on airplane strike reports", notebook 06);
+  98,061 reports, 6.7% with damage.
+- **Next step:** `baseline` (no-skill and the logistic model).
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
@@ -174,7 +176,7 @@
   `python -m pytest` must pass.
 - **Helpers:** `src/filters.py::drop_holdout` right after loading data, and `filter_rows` for every other row
   filter; `src/plots.py::set_plot_style, save_figure, label_line_ends`; `src/airport_year.py::build_airport_year`;
-  `src/rate_model.py::forecast_scores, airport_rates`; `src/scoring.py::score_pmf, paired_bootstrap, holm_adjust`.
+  `src/rate_model.py::forecast_scores, airport_rates`; `src/scoring.py::score_pmf, paired_bootstrap, holm_adjust`; `src/damage_data.py::build_damage_table` (Q2 table; drops 2026).
 - **Pitfalls:**
   - On Windows, scripts that use multiprocessing (e.g. PyMC sampling) need an `if __name__ == "__main__":` guard.
   - Store operations as int64; compute rates before multiplying by totals.

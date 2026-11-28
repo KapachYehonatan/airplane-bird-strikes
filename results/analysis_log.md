@@ -340,3 +340,35 @@
   Confirmatory effects from the final specification refitted on 2026 alone.
 - **Changes from the first proposal (user):** 2024–25 used for building instead of left out; model family not fixed
   in advance (a pre-specified logistic model was judged too conservative).
+
+## 2026-11-28 EDA (exploratory): Q2 damage on airplane strike reports
+- **Data:** 98,061 airplane strike reports with a known damage level, 2016–2025 (`src/damage_data.py`); 2026 (the
+  confirmation set) excluded. Notebook `06_eda_damage.ipynb`.
+- **Findings → implications:**
+  1. Animal size dominates: any damage 2.8% (small), 18.5% (medium), 42.9% (large), 4.6% (unknown) → categorical
+     size; size × aircraft and size × phase interactions are candidates.
+  2. Missingness is informative, not at random: damage 4.6% vs 7.3% when size is missing vs recorded, 4.2% vs 7.4%
+     (phase), 5.9% vs 10.0% (height, airborne), 5.1% vs 8.1% (species unidentified). Phase, height and time go missing
+     together (indicator correlations 0.55–0.80), and missingness follows the reporter (towers omit size in 67%) and
+     rises over the years (size 19% → 33%) → no imputation; an "unknown" level per factor, read as reporting.
+  3. Strong airport clustering: among 326 airports with ≥ 30 reports, damage shares vary 5.4x more than binomial
+     (10th–90th percentile 2.5%–16.4%); the top 10 operators file 72% of reports → grouped CV and clustered SEs by
+     airport; airport random effect is a candidate; operator clustering as the sensitivity check.
+  4. Non-linear forms: damage by airborne height is about 7% to 500 ft, 12–14% at 500–2,000 ft, 11–12% to 10,000 ft
+     and 23% above (390 reports); aircraft mass class is non-monotone (22%, 19%, 9%, 5%, 8% for classes 1–5) → height
+     in bands or a spline on log height, with ground and unknown levels; aircraft class as categories. Engine count is
+     nearly redundant with mass class → not used.
+  5. Damage share falls from about 8% (2017–2020) to 5.4% (2025) as reporting grows → year term.
+  6. Rare outcome: 6.7% (6,581 of 98,061); 81% of damage has undetermined severity → binary any-damage outcome,
+     log loss and calibration, no resampling.
+  7. Leakage: `indicated_damage`, `dam_*`, `effect`, costs, remains handling and the reporter are post-outcome; species
+     identification is selected by damage (8.1% vs 5.1%) → only pre-strike conditions; size class over species-level
+     features.
+  8. Seasonality opposite to volume: damage 12% in December–March vs 5% in May–September → month as a diagnostic
+     candidate once size is in the model.
+- **Candidate hypotheses (to test later, not tested here):**
+  1. Size effects differ by aircraft class and by phase (interactions).
+  2. Height bands or a spline beat a linear log-height term.
+  3. Month (migration season) adds to size.
+  4. An airport random effect improves log loss and calibration.
+  5. A GBM finds structure the logistic model misses (flexible benchmark).

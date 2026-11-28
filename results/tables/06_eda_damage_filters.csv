@@ -1,0 +1,4 @@
+reason,rows_before,rows_after,rows_dropped
+Q2: years 2016-2025,361256,172623,188633
+Q2: damage level known,172623,101765,70858
+Q2: airplanes,101765,98061,3704
