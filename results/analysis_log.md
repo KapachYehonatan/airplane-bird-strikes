@@ -289,3 +289,42 @@
   14.2, SUX 14.1, MCI 14.0, SMF 13.7 per 10,000 operations; national rate 2.81, median airport 1.32. For the median
   airport the 95% upper bound is 2.8x the lower one, so the order within the top 10–15 is not determined. Saved to
   `results/tables/05_airport_ranking.csv`.
+
+## 2026-11-28 Step 4: Holdout confirmation of the random walk (2024–2025, run once)
+- **Question:** Does the frozen random-walk model forecast unseen years as well as CV suggested (beat naive, with
+  calibrated intervals)?
+- **Motivation:** Q1 protocol: single final confirmation on the holdout; random walk is the current best (Step 3,
+  consolidated 2026-11-28).
+- **Plan (as approved):** rolling forecasts of 2024 (fit 2016–2023) and 2025 (fit 2016–2024) with `src/rate_model.py`
+  unchanged; comparators naive (protocol), EB (previous best), no-skill (R² reference). 514 airports with operations
+  in every year 2016–2025 (AEX, CYS left out: no 2024–25 operations). Primary: random walk vs naive, mean CRPS, paired
+  bootstrap over airports (B = 10,000, seed 42); random walk vs EB descriptive. Judged against the CV estimates.
+- **Deviations:** none. `drop_holdout` bypassed on purpose for this step only; 2026 not used.
+- **Result (1,028 airport-years):**
+
+| Model | CRPS | Deviance | Calibration | 95% coverage | R² (deviance) |
+|---|---|---|---|---|---|
+| No-skill | 25.613 | 36.839 | 1.075 | 0.296 | 0 |
+| Naive | 7.072 | ∞ (53 zero forecasts with strikes) | 1.068 | 0.680 | −∞ |
+| EB | 7.118 | 5.776 | 1.078 | 0.911 | 0.843 |
+| Random walk | 5.994 | 4.047 | 1.025 | 0.942 | 0.890 |
+
+  - **Random walk − naive:** −1.078 [−1.535, −0.661], −15.3% [−19.4, −10.5], p < 0.0002 (CV: −15.8%).
+  - **Random walk − EB:** −1.124 [−2.065, −0.437], −15.8% [−23.8, −7.2], p < 0.0002 (CV: −3.0%).
+  - Fits: random walk k 0.784 / 0.791, ψ 39.8 / 40.3, σ 0.229 / 0.236; EB ψ 10.6 / 9.6. All converged.
+- **Pre-specified checks:**
+  1. By year: random walk calibration 1.044 (2024), 1.008 (2025); coverage 0.928, 0.955. By size quartile: coverage
+     0.922 / 0.910 / 0.957 / 0.977, calibration 0.956 / 0.983 / 0.986 / 1.050.
+  2. National rate +9.2% into 2024 and +5.9% into 2025, held flat by the model; the random walk missed by only 4.4%
+     and 0.8%.
+  3. 2023 ranking vs observed rates: Spearman 0.889 / 0.884 (all 514), 0.838 / 0.813 (airports with ≥ 20 strikes);
+     top-25 overlap 11 and 13 of 25.
+- **Answer:** confirmed. The gain over naive matches CV, calibration and coverage are close to nominal, and EB went
+  stale on the later years (no better than naive), so CV understated the random walk's advantage over EB. Coverage
+  varies by size (0.91–0.98) and the top-25 list churns from year to year.
+- **Caveat:** 2024–25 was the first Q1 attempt's holdout, so it is not fully unseen; with 2 years the national-level
+  uncertainty is barely in the CIs. The holdout is now used.
+- **Decision:** the user closed Q1 with these holdout numbers as its reported performance (2026-11-28). The
+  holdout section and a forecast-vs-observed figure (2019–2025; 4 busiest airports and the median-traffic airport of
+  each size quartile, chosen on 2016–2023 data) were added to notebook 05, reproducing the numbers above exactly.
+  Next: Q2 (damage drivers).

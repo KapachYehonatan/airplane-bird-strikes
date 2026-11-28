@@ -3,8 +3,8 @@
 ## Goal
 - **Question:** an airport authority wants to know where and when its wildlife risk is highest, and where to
   spend its wildlife-control budget.
-- **Type:** several questions (see README "Analysis plan"): airport ranking and forecasting (Q1, restarted
-  2026-11-27), inference on damage drivers (Q2), cost modelling, quasi-experiments, monthly forecasting.
+- **Type:** several questions (see README "Analysis plan"): airport ranking and forecasting (Q1, closed
+  2026-11-28), inference on damage drivers (Q2, next), cost modelling, quasi-experiments, monthly forecasting.
 - **Deliverable:** consulting-style case study with a one-page executive summary; Streamlit dashboard
   (*Airport Wildlife Risk Explorer*); tested data-cleaning functions.
 - **Goal for Q1:** see the Q1 protocol (judged from the evidence, no fixed thresholds).
@@ -44,8 +44,11 @@
   used 2024–25 as its holdout, so 2024–25 airport strike counts and that model's results on them are known
   (95% coverage 0.84, national level under-forecast by 7%). The EDA notebooks also covered 2024–25 before they
   were rerun without the holdout. Only 2026 has never been analysed. Report this with any result on the holdout.
+- **Used:** 2024–2025 by Q1 on 2026-11-28 (Step 4, final confirmation of the random-walk model). For Q2, 2024–25 is
+  usable only if its data and target are disjoint from Q1's (Q1 used strike counts per airport-year); decide in Q2's
+  protocol.
 
-### Q1 Airport ranking and forecast (approved 2026-11-27)
+### Q1 Airport ranking and forecast (approved 2026-11-27, closed 2026-11-28)
 - **Type:** prediction. The estimand is each airport's strike rate per operation in the next year; the 1-year-ahead
   count forecast (rate × operations) is how the rate is validated and what planning uses.
   Why: a ranking for budget allocation is only useful if it predicts next year's strikes.
@@ -86,7 +89,10 @@ Define the CV, metric and comparison test with `/start-data-project` before any 
 
 ## Current state
 
-### Q1
+### Q1 (closed 2026-11-28)
+- **Reported performance (holdout 2024–2025, Step 4):** random walk vs naive CRPS −15.3% [−19.4, −10.5]; calibration
+  1.025; 95% coverage 0.942 (0.91–0.98 by size quartile); vs EB −15.8% [−23.8, −7.2]. Top-25 overlap year to year 11–13
+  of 25. Results in notebook 05 section 5 and the README.
 - **Protocol:** approved 2026-11-27.
 - **EDA:** done 2026-11-27 (log entry "EDA (exploratory): Q1 airport-years", notebook 04).
 - **Baseline:** naive (airport's own rate in year T × operations in T+1): CRPS 5.645 [4.967, 6.395], coverage 0.710.
@@ -113,8 +119,7 @@ Define the CV, metric and comparison test with `/start-data-project` before any 
 - **Tried, not adopted:** Step 2, discounted EB (older years weighted λ^(T−t)): CRPS −1.20% [−3.10, +0.64],
   p = 0.197. Better point forecasts (deviance −8.3%) but intervals too wide (coverage 0.967), because a shared ψ
   absorbs the drift. The airport-level change is mostly in carcass-found reports (reporting effort).
-- **Next step:** the one-time holdout confirmation (2024–2025), planned through `hypothesis-step` before any holdout
-  data is loaded.
+- **Next question in the plan:** Q2, damage drivers. Start with `/start-data-project` for its protocol.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,

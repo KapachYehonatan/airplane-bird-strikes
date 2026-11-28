@@ -8,7 +8,7 @@ and wildlife in the US from 1990 to 2026. It ranks airports fairly by risk, find
 and cost, tests two natural experiments, and forecasts monthly strikes so airports can plan
 wildlife-control staffing.
 
-> Status: data pipeline, EDA and the airport ranking model are done (cross-validated); its one-time holdout check is next, then the damage model.
+> Status: data pipeline, EDA and the airport ranking model are done (confirmed on the 2024–25 holdout). The damage model is next.
 
 ## Data
 
@@ -21,7 +21,8 @@ wildlife-control staffing.
 | Species body-mass lookup (e.g. AVONET) | Explains damage severity | to do |
 
 **Holdout:** the strike table (`STRIKE_REPORTS`, snapshot of 19 Nov 2026) has 361,264 reports × 103 columns from
-1990 to November 2026. Incident years 2024–2026 are held out for final confirmation, so all analysis below uses 1990–2023.
+1990 to November 2026. Incident years 2024–2026 are held out for final confirmation, so all exploration and model
+building uses 1990–2023. The airport ranking used 2024–25 once, for its final check.
 
 First look at 1990–2023:
 - 296,745 reports, 2,647 airports, 906 species.
@@ -43,10 +44,41 @@ From [02_eda_reporting_bias](notebooks/02_eda_reporting_bias.ipynb) (1990–2023
 - **What:** small birds are struck most often, while vultures, Canada geese, raptors and deer cause most of the damage. The damage share is 3.0% for small animals, 19% for medium and 44% for large.
 - **Cost:** repair cost is known for under 1% of strikes, and the top 1% of costed strikes account for 49% of all repair cost.
 
+## Airport ranking and forecast
+
+From [05_airport_ranking](notebooks/05_airport_ranking.ipynb) (516 towered airports with FAA traffic data, 2016–2025):
+
+- **Model:** each airport's strike rate per operation, relative to the national rate, estimated with a *random-walk
+  empirical-Bayes* model:
+  - **Pooled:** small airports with few strikes are pulled toward the national rate instead of being ranked on noise.
+  - **Allowed to drift:** an airport's rate can move from year to year, by about 23% a year at the fitted level.
+  - **Overdispersed:** year-to-year noise is negative binomial rather than Poisson.
+  - **Three parameters in total,** fitted by maximum likelihood.
+  - **How it was chosen:** step by step from a naive baseline, with every step recorded in
+    [results/analysis_log.md](results/analysis_log.md). Traffic mix, airport size and location added nothing once the
+    airport's own history is used.
+- **Forecast quality, one year ahead:**
+  - **Holdout (2024–2025, used once):** CRPS 15.3% better than the naive last-year rate [10.5, 19.4].
+    Calibration 1.03 (observed / forecast). The 95% intervals contain 94.2% of airport-years, 91–98% by airport size.
+  - **Cross-validation (2019–2023):** 15.8% better than naive, 94.8% coverage.
+- **Highest current strike rates (2023):** Southwest Florida (RSW), Tweed New Haven (HVN), Memphis (MEM), Sioux City (SUX),
+  Kansas City (MCI) and Sacramento (SMF), at 13.7–16.0 reported strikes per 10,000 operations. That is about 5x the
+  national rate (2.8) and 10x the median airport (1.3).
+- **How to read the ranking:**
+  - **The exact order is uncertain.** The 95% intervals of neighbouring airports overlap, and only 11–13 of the 2023
+    top 25 were still in the observed top 25 a year later. The robust message is which airports sit far above the
+    national rate.
+  - **These are reported rates.** They mix wildlife risk with how actively an airport searches for and reports strikes;
+    most of an airport's year-to-year movement is in carcass-found reports.
+  - **Caveats on the evaluation:** forecasts use the actual traffic of the forecast year (in practice, planned traffic).
+    The 2024–25 holdout had also been used by an earlier, discarded version of this analysis.
+
+![Forecast vs observed strike rate](results/figures/05_rate_forecast_vs_observed.png)
+
 ## Analysis plan
 
 1. **EDA and data quality:** seasonality, time of day, altitude profile and top species, with an open look at reporting bias.
-2. **Fair airport ranking:** strikes per operation, ranked so that small airports with few flights don't top the list, plus a 1-year-ahead forecast. The model is built up step by step from a baseline.
+2. **Fair airport ranking:** ✅ done, as a random-walk empirical-Bayes model of strikes per operation with a 1-year-ahead forecast (see above).
 3. **What causes damage?** A logistic regression of P(damage) on species mass, flight phase, altitude, engine count and aircraft type, reported as odds ratios with confidence intervals.
 4. **Cost modeling:** repair costs are heavy-tailed, so a log-normal or Tweedie model, used to estimate expected annual loss per airport.
 5. **Quasi-experiments:**
