@@ -4,11 +4,10 @@
 and where to spend its wildlife-control budget.*
 
 This project uses the FAA Wildlife Strike Database, which holds about 361k reported collisions between aircraft
-and wildlife in the US from 1990 to 2026. It ranks airports fairly by risk, finds what drives damage
-and cost, tests two natural experiments, and forecasts monthly strikes so airports can plan
-wildlife-control staffing.
+and wildlife in the US from 1990 to 2026. It ranks airports fairly by risk, finds what drives damage,
+and estimates what a damaging strike costs to repair by strike profile.
 
-> Status: data pipeline, EDA, the airport ranking (Q1) and the damage model (Q2) are done and confirmed on held-out data. Cost modelling (Q3) is next.
+> Status: the three analysis questions are done and each was confirmed once on held-out data: airport ranking (Q1), damage drivers (Q2) and repair cost by strike profile (Q3). The executive summary and dashboard are next.
 
 ## Data
 
@@ -99,16 +98,43 @@ From [07_damage_model](notebooks/07_damage_model.ipynb) (98,061 airplane strike 
 - **Caveats:** these are associations among reported, inspected strikes. Species identification and operator reporting
   are partly selected by damage, so species and operator effects mix risk with reporting practice.
 
+## What a damaging strike costs
+
+From [09_cost_model](notebooks/09_cost_model.ipynb) (4,680 airplane strike reports with a reported repair cost,
+1990–2023, in 2026 dollars; confirmed once on 321 reports from January 2024 to August 2026):
+
+- **Model:** a linear mixed model of log repair cost. Fixed effects are aircraft mass class, engine type, animal size,
+  number of animals struck, flight phase (with a phase × aircraft-size interaction), height, time of day, owner type
+  and era, plus random effects for aircraft type and species. The predictive distribution uses the model's own
+  out-of-fold errors, so expected dollar costs need no normality assumption.
+- **Expected repair cost of a damaging strike on an airliner:** large animal about $1.3M in climb, $0.9M on the ground
+  and $0.4M on approach; medium animal $0.2–0.7M; small bird $0.1–0.4M. On light aircraft: $6k–38k.
+- **Where the money is:** weighting by how often each profile was struck in 2016–2023, large animals are 8% of strikes
+  but 56% of expected repair cost; large-animal strikes in climb on airliners alone are 0.8% of strikes and 23% of cost.
+  Single strikes are unpredictable (same profile: median $150k, 80% range $8k–2.4M), so the numbers are for budgeting
+  over many strikes.
+- **Quality:** CRPS 16% below a no-skill model in cross-validation and 19% on the holdout; R² 0.27–0.28 on the log scale
+  (about the ceiling with information known before a strike: a tuned gradient-boosting model reached 0.28). Dollar
+  calibration 1.02 in cross-validation and 0.96 in 2024–25. In 2026 one $60M Airbus A330 Canada goose strike holds half
+  of all holdout cost; without it the holdout ratio is 1.05.
+- **What drives cost, other factors equal:** large animals ×3.1 and medium ×1.8 vs small; several animals ×1.9–4.2;
+  deer ×2 within their size class; jets cost far more than turboprops (×2.2) and piston aircraft (×6.6); strikes above
+  100 ft ×1.5–1.8. Size, engine type and number struck replicate on the holdout.
+- **Caveats:** repair costs are reported for only 25% of damaging strikes, more often for business and private owners
+  and probably for expensive events, so dollar levels lean high and the ranking between profiles is the robust output.
+  Out of time, the predictive intervals were too narrow, and typical 2025–26 costs came in 25–35% below prediction
+  (possibly costs still being entered).
+
+![Expected repair cost by profile](results/figures/09_profile_costs_airliners.png)
+
 ## Analysis plan
 
 1. **EDA and data quality:** seasonality, time of day, altitude profile and top species, with an open look at reporting bias.
 2. **Fair airport ranking:** ✅ done, as a random-walk empirical-Bayes model of strikes per operation with a 1-year-ahead forecast (see above).
 3. **What causes damage?** ✅ done, as a logistic mixed model with species and operator effects (see above).
-4. **Cost modeling:** a severity model of log repair cost given a reported cost (what drives the cost of a damaging strike). Expected annual loss per airport was dropped: cost reporting depends strongly on operator type (38% of business and private damaging strikes are costed vs 18% for airlines).
-5. **Quasi-experiments:**
-   - Interrupted time series: did reporting jump after the "Miracle on the Hudson" landing in January 2009?
-   - COVID as a natural experiment: when traffic fell by about 60% in 2020, did the strike rate per flight change?
-6. **Forecasting:** monthly strikes per major airport with SARIMA or ETS.
+4. **Cost modeling:** ✅ done (see above). A severity model of log repair cost given a reported cost (what drives the cost of a damaging strike). Expected annual loss per airport was dropped: cost reporting depends strongly on operator type (38% of business and private damaging strikes are costed vs 18% for airlines).
+5. **Dropped (2026-12-02):** the quasi-experiments (Miracle on the Hudson, COVID) and monthly forecasting. The three
+   questions above already answer the client's question.
 
 ## Deliverables
 

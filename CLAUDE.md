@@ -4,7 +4,7 @@
 - **Question:** an airport authority wants to know where and when its wildlife risk is highest, and where to
   spend its wildlife-control budget.
 - **Type:** three questions (README "Analysis plan"): airport ranking and forecasting (Q1, closed 2026-11-28), damage
-  drivers (Q2, closed 2026-11-28), repair cost by strike profile (Q3). The project ends with Q3 (user, 2026-12-02);
+  drivers (Q2, closed 2026-11-28), repair cost by strike profile (Q3, closed 2026-12-02). The project ends with Q3 (user, 2026-12-02);
   the README's quasi-experiments and monthly forecasting are dropped.
 - **Deliverable:** consulting-style case study with a one-page executive summary; Streamlit dashboard
   (*Airport Wildlife Risk Explorer*); tested data-cleaning functions.
@@ -59,7 +59,8 @@
   (95% coverage 0.84, national level under-forecast by 7%). The EDA notebooks also covered 2024–25 before they
   were rerun without the holdout. Only 2026 has never been analysed. Report this with any result on the holdout.
 - **Used:** 2024–2025 by Q1 on 2026-11-28 (Step 4, final confirmation of the random-walk model). Q2 used 2024–25 as
-  training data and Jan–Aug 2026 for its one-time confirmation (2026-11-28); 2026 is now used too.
+  training data and Jan–Aug 2026 for its one-time confirmation (2026-11-28); 2026 is now used too. Q3 used its
+  holdout (costed reports Jan 2024 – Aug 2026) once on 2026-12-02 (notebook 09 section 6). No clean holdout remains.
 
 ### Q1 Airport ranking and forecast (approved 2026-11-27, closed 2026-11-28)
 - **Type:** prediction. The estimand is each airport's strike rate per operation in the next year; the 1-year-ahead
@@ -136,7 +137,7 @@
   inspected, EDA 02). If that selection also depends on a factor (e.g. airborne strikes reported mainly when damage is
   found), its odds ratio is biased.
 
-### Q3 How costly is a damaging strike, and what drives repair cost? (approved 2026-12-02)
+### Q3 How costly is a damaging strike, and what drives repair cost? (approved 2026-12-02, closed 2026-12-02)
 - **Type:** inference and prediction of repair cost given a costed strike (a severity model). Association, not causal
   effect. **Not** expected annual loss per airport (README plan, dropped by the user 2026-12-02): costs are reported
   for 17.5% of airline damaging strikes vs 37.9% for business and private owners, so a per-airport loss would mostly
@@ -241,7 +242,14 @@
 - **Model search:** stopped 2026-11-28 (nothing left to improve meaningfully; see log).
 - **Next question:** Q3, cost modelling (protocol approved 2026-12-02).
 
-### Q3
+### Q3 (closed 2026-12-02)
+- **Reported performance (holdout Jan 2024 – Aug 2026, 321 reports, used once):** CRPS −18.6% [−22.7, −14.4] vs
+  no-skill (CV −16.0%); R² 0.283; dollar calibration 2024–25 0.96 [0.62, 1.69], overall 0.52 because one $60M A-330
+  Canada goose strike (Jan 2026) holds 52% of holdout cost (1.05 without it); intervals too narrow out of time (coverage
+  0.433 / 0.729 / 0.919); typical 2025–26 costs 25–35% below prediction (possible entry lag); interaction gain over A not
+  confirmed (−0.3% [−1.5, +0.9]); size, engine, number struck replicate (BH q ≤ 0.038). (log: Q3 holdout confirmation)
+- **Code:** consolidated 2026-12-02 in `src/cost_model.py` (tests pass); notebook 09 reproduces the logged CV numbers and
+  writes the effects, the profile table (`results/tables/09_profile_costs.csv`) and the holdout tables.
 - **Protocol:** approved 2026-12-02 (with amendments: CRPS primary, holdout to Aug 2026, operator type
   as covariate, post-outcome exclusions listed).
 - **EDA:** done 2026-12-02 (log entry "EDA (exploratory): Q3 repair cost of costed airplane strikes", notebook 08);
@@ -272,15 +280,15 @@
 - **Tried, not adopted:** Step 4, spread model by phase and mass class on A: CRPS −0.04% [−0.14, +0.07], phase dollar
   calibration still 0.80–1.89, by class worse (log: Q3 Step 4). Step 6, the same spread with class shapes on I: CRPS
   −0.07% [−0.13, −0.01], overall dollar calibration 1.12, ground 1.33 (log: Q3 Step 6).
-- **Next:** consolidate I into `src/` and a notebook (reproduce CRPS 1.0571), then the one-time holdout confirmation
-  (Jan 2024 – Aug 2026, 2026 reported separately), then expected cost by profile with CIs.
+- **Next:** project deliverables (executive summary, Streamlit dashboard); no further modelling questions.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
   never into the global Python.
 - **Run order:** `src/download_data.py` → `src/cleaning.py` → `src/load_traffic.py`; then the notebooks.
   `python -m pytest` must pass.
-- **Helpers:** `src/filters.py::drop_holdout` right after loading data, and `filter_rows` for every other row
+- **Helpers:** `src/cost_model.py::add_cost_model_columns, fit_mixed, cross_validate, score_predictive`;
+  `src/filters.py::drop_holdout` right after loading data, and `filter_rows` for every other row
   filter; `src/plots.py::set_plot_style, save_figure, label_line_ends`; `src/airport_year.py::build_airport_year`;
   `src/rate_model.py::forecast_scores, airport_rates`; `src/scoring.py::score_pmf, paired_bootstrap, holm_adjust`; `src/damage_data.py::build_damage_table` (Q2 table; drops 2026);
   `src/cost_data.py::build_cost_table` (Q3 table, 1990–2023 by default).
