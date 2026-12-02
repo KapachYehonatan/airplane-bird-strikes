@@ -901,3 +901,22 @@
 - **Reading:** per-report prediction is poor, but close to what the pre-strike information allows (R² 0.24 vs 0.27);
   the remaining variance is in the outcome given that information, so a larger model class cannot fix it. Q3's value is
   in the cost multipliers and calibrated averages over groups of strikes.
+
+## 2026-12-02 How predictable is total reported repair cost per period and airport? (exploratory)
+- **Why:** the user asked whether expected cost over a fixed period (month, year), even per airport, can be predicted
+  accurately, since the client's decision is how much to set aside.
+- **Method:** each costed report's cost simulated from its out-of-fold predictive distribution (current model, 4,000
+  draws), summed per period; compared with the observed total, 1990–2023. The set of costed strikes is taken as known,
+  so these intervals are a lower bound on a real forecast's uncertainty. Script `results/step_runs/q3_aggregate.py`.
+- **Results (sum observed / sum predicted, median |observed / predicted − 1|, median 90% interval width relative to
+  the mean, 90% coverage, largest report's share of the total):**
+  - National, per year (median 147 costed reports, median total \$29M): 1.030; 27%; 1.3× (e.g. \$15M–\$59M); 0.88; 26%.
+  - National, per month (11 reports): 1.030; 64%; 3.2×; 0.89; 55% (one report is > 50% of the month in 57% of months).
+  - Airport-year with ≥ 1 costed report (median 1 report): 1.050; 85%; 3.9×; 0.89; 100%. Only 8% of airport-years of
+    the 1,160 airports have any costed report; the busiest (Salt Lake City) has 3.3 a year.
+  - The 10 airports with most costed reports, per year (median 2): 1.218; 83%; 4.2×; 0.91; 95%.
+- **Reading:** the model's aggregate expectations are calibrated and its intervals honest (coverage 0.88–0.91 at 90%),
+  but period totals are dominated by single heavy-tailed events. National annual totals are predictable to about ±30%;
+  monthly and per-airport annual totals are not predictable beyond an expected value with a very wide interval. In
+  addition, totals cover only costed reports (17.5% of airline and 37.9% of business/private damaging strikes), so they
+  are not the total repair bill.
