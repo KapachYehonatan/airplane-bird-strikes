@@ -238,7 +238,14 @@
   as covariate, post-outcome exclusions listed).
 - **EDA:** done 2026-12-02 (log entry "EDA (exploratory): Q3 repair cost of costed airplane strikes", notebook 08);
   4,680 costed airplane reports 1990–2023, log cost ≈ Gaussian (SD 2.24), residual SD grows with aircraft size.
-- **Next:** baseline (no-skill mean log cost; linear model on log cost).
+- **Baseline:** no-skill (training-fold mean and SD of log cost): CRPS 1.258 [1.230, 1.286], RMSE 2.239.
+  (log: 2026-12-02 Q3 Step 1)
+- **Current best:** linear model on log cost, constant variance (Step 1, adopted 2026-12-02): mass class, engine type
+  (jet / piston / turboprop), animal size, number struck, phase group, Q2 nested height band, time of day, operator
+  type, era; predictive $N(x^	op\hateta, \hat\sigma^2(1 + h))$. CRPS 1.091 [1.065, 1.116], −13.3% [−14.7, −11.9] vs
+  no-skill; out-of-fold R² 0.238; coverage 0.939; dollar calibration 1.032 overall but 2.375 (mass class 1) to 0.746
+  (class 4). Script `results/step_runs/q3_step1_baselines.py`.
+- **Next:** diagnose the linear model.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,

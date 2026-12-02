@@ -736,3 +736,52 @@
 - **Candidate hypotheses (to test later, not tested here):** heteroscedastic variance by mass/engine (finding 2);
   random intercepts for species and aircraft type (finding 9); pooled airborne height (finding 3); size × mass
   interaction (finding 4); GBM benchmark.
+
+## 2026-12-02 Q3 Step 1: Baselines for log repair cost
+- **Question:** Does a linear model on the EDA's factors predict the distribution of log repair cost better than the
+  mean log cost alone?
+- **Motivation:** Q3 EDA findings 1 (log cost ≈ Gaussian), 3 (mass, engine, number struck, size drive cost),
+  6 (reporting-era shift).
+- **Plan (as approved):** no-skill (training-fold mean and SD of log cost, Gaussian) vs OLS on log cost with constant
+  variance, predictive N(x'β̂, σ̂²(1 + h)). Factors: mass (ref 4; unknown → 4), engine (jet = turbofan + turbojet +
+  unknown, piston, turboprop; **added beyond the protocol's list, approved**), animal size, number struck (unknown → 1),
+  phase group, Q2 nested height band, time of day, operator type, era (4 levels); 32 parameters. 5-fold GroupKFold by
+  airport (seed 42). Primary: mean CRPS (Gaussian closed form); secondary RMSE, out-of-fold R², median absolute log
+  error, 95% coverage, dollar calibration Σ exp(μ + σ²/2) / Σ cost. Paired bootstrap over airport groups (B = 10,000,
+  seed 42; secondary CIs from the first 2,000). Exploratory effects from the full fit, airport-clustered SEs, joint
+  Wald test per factor, BH across 9 factors. Script: `results/step_runs/q3_step1_baselines.py`.
+- **Deviations:** none in method. One implementation fix before any result: the test-fold design matrix is built with
+  patsy directly (statsmodels no longer exposes `design_info`). All test-fold levels were seen in training.
+- **Result (out-of-fold, 4,680 reports, 1,945 groups):**
+
+| Metric | No-skill | Linear |
+|---|---|---|
+| CRPS (log units) | 1.258 [1.230, 1.286] | 1.091 [1.065, 1.116] |
+| RMSE | 2.239 | 1.955 [1.907, 2.001] |
+| Out-of-fold R² | 0 | 0.238 [0.214, 0.262] |
+| Median absolute log error | 1.432 | 1.215 |
+| 95% coverage | 0.943 [0.935, 0.950] | 0.939 [0.931, 0.946] |
+| Dollar calibration | 1.070 [0.896, 1.307] | 1.032 [0.877, 1.224] |
+
+  - **Linear − no-skill CRPS:** −0.168 [−0.187, −0.148], −13.3% [−14.7, −11.9], p < 0.0002.
+  - Dollar calibration by predicted decile: 1.45–1.91 in deciles 1–3, 0.96–1.36 in 4–9, 0.86 in decile 10; mean log
+    residual within ±0.13 in every decile.
+- **Pre-specified checks:**
+  1. By mass class, the log-scale mean residual is ≈ 0 (−0.005 to 0.031) but dollar calibration is 2.375 (class 1),
+     1.572 (2), 1.791 (3), 0.746 (4), 1.004 (5), and 95% coverage 0.975, 0.947, 0.954, 0.902, 0.912: intervals too wide
+     for small aircraft and too narrow for airliners, as the EDA (finding 2) predicted. By era: dollar calibration
+     0.93–1.13, coverage 0.935–0.950.
+  2. CRPS per fold: linear 1.073–1.120, no-skill 1.244–1.283; linear better in every fold.
+  3. Clustering SEs by species or aircraft type widens CIs by up to ×1.4–1.7 (mass class 1, piston, night); every
+     factor's significance is unchanged except height (q = 0.084 clustered by species; 0.030 by airport).
+- **Effects (exploratory; full fit R² 0.248, residual SD 1.947; multipliers, airport-clustered 95% CIs):**
+  engine piston 0.143 [0.108, 0.191], turboprop 0.425 [0.338, 0.533] (vs jet); mass class 1 0.512 [0.358, 0.733],
+  3 0.750, 5 2.150 [1.430, 3.234] (vs 4); large animal 3.609 [3.005, 4.336], medium 1.659 (vs small); 2–10 animals
+  1.999 [1.714, 2.331], 11+ 4.265 [2.751, 6.612]; approach/descent 0.411, climb 0.706, en route 0.459 (vs ground, at
+  0–100 ft); airborne height bands 1.35–1.63 vs 0–100 ft with no gradient; business 1.377 [1.147, 1.653], private
+  1.815 [1.403, 2.348] (vs airline/other). BH q < 0.001 for mass, engine, size, struck, phase, operator type; height
+  q = 0.030; time of day q = 0.764 and era q = 0.825 (not significant).
+- **Answer:** the linear model clearly beats no-skill (CRPS −13.3%, out-of-fold R² 0.24, better in every fold) and is
+  calibrated on the log scale, but its constant variance makes dollar-scale predictions wrong by aircraft class
+  (×2.4 too high for mass class 1, ×0.75 too low for class 4).
+- **Decision:** the user adopted the linear model as Q3's current best (2026-12-02); next `diagnose-model`.
