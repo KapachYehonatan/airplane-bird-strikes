@@ -785,3 +785,40 @@
   calibrated on the log scale, but its constant variance makes dollar-scale predictions wrong by aircraft class
   (×2.4 too high for mass class 1, ×0.75 too low for class 4).
 - **Decision:** the user adopted the linear model as Q3's current best (2026-12-02); next `diagnose-model`.
+
+## 2026-12-02 Diagnostics (exploratory): Q3 linear model
+- **Data:** Step 1 out-of-fold predictions, 4,680 reports, same folds; holdout not used. Script
+  `results/step_runs/q3_diag_linear.py` (plus an inline bootstrap of dollar calibration by mass class).
+- **Headroom:**
+  - OOF CRPS 1.091 sits at the Gaussian floor for its own residual SD (σ/√π = 1.103): gains must come from a smaller
+    residual SD (more mean structure) or a better-shaped predictive distribution.
+  - LightGBM, same information, spread fixed at the linear SD: CRPS −1.3% [−2.0, −0.6] (RMSE 1.931 vs 1.955). With
+    omitted features (species, aircraft type, named operator, engines, month, sky, region, warned): −2.2% [−3.3, −1.2].
+  - Variance shape, upper bounds (SD estimated on the OOF residuals themselves): SD by mass class −0.31%, by operator
+    type −0.33%, all factors −0.62% CRPS.
+- **Bias vs variance:** in-fold train RMSE 1.939 vs OOF 1.955; learning curve flat (CRPS 1.105 at 25% of training
+  groups, 1.092 at 75%, 1.091 at 100%) → bias, not variance; more of the same data or regularisation will not help.
+- **Findings (ranked by share of log-scale loss):**
+  1. Omitted grouping structure: share of OOF residual variance aircraft type 4.6% (329 types), species 3.8% (260,
+     identified only), named operator 3.2% (224, operator reports only); airport 0.0%, FAA region 0.6%. GBM with these
+     features gains 0.9 points more than without → random intercepts (aircraft type, species, operator).
+  2. Missing interaction: phase × mass in-sample R² +0.011 (adjusted +0.009, F p < 1e−8); engine × size +0.003
+     (p = 0.004); size × mass +0.002 (p = 0.26, the EDA's Simpson pattern is additive on the log scale); the
+     same-information GBM gains −1.3% → phase × mass interaction.
+  3. **Wrong predictive distribution for dollars (largest failure on the dollar scale, small on the log scale):** dollar
+     calibration by mass class 2.375 [2.051, 2.785] (class 1), 1.572 [1.116, 2.167] (2), 1.791 [1.509, 2.132] (3),
+     0.746 [0.596, 0.945] (4), while the geometric (log-scale) calibration is 0.994–1.005 in every class. Residual SD
+     1.61 (class 1) to 2.20 (class 4). With each class's own SD the dollar calibration is still 1.28, 1.42, 1.61, 1.24:
+     the residuals have a lighter upper tail than the Gaussian (skew −0.32; z > 3 in 0.06% vs 0.13% expected, z < −3
+     in 0.32%), so exp(μ + σ²/2) overstates dollar means even with the right σ. The overall 1.032 is a cancellation of
+     class 4 against classes 1–3 → distributional fix: variance by class plus a non-Gaussian or empirical residual
+     distribution (e.g. smearing within class). Worth ≤ 0.6% of log CRPS, so it must be judged on dollar calibration.
+  4. Shape on the log scale: 50% interval coverage 0.535, PIT middle deciles 0.11–0.125, calibration slope 0.977
+     [0.927, 1.027], 95% coverage 0.939 → small; covered by the distributional fix in 3.
+- **Not problems:** residual trend +0.011 per decade [−0.056, +0.079]; model-feature levels OOF mean residual ≤ 0.063;
+  month −0.16 to +0.23 (about ±2 SE, no seasonal shape); fold-to-fold coefficient SD ≤ 0.15 (log); max Cook's D
+  0.0076; top 1% of reports hold 4.4% of CRPS.
+- **Correction to an earlier expectation (protocol amendment, 2026-12-02):** I expected CRPS on log cost to reward a
+  variance model clearly. It rewards it, but by ≤ 0.6%, while the same change moves dollar means by ×1.3–2.4 per class.
+  A variance or distribution step therefore has to be argued mainly from dollar calibration by mass class (a
+  pre-specified secondary metric), with CRPS as the check that the log-scale fit is not worse.

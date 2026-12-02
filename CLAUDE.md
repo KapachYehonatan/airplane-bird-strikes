@@ -245,7 +245,14 @@
   type, era; predictive $N(x^	op\hateta, \hat\sigma^2(1 + h))$. CRPS 1.091 [1.065, 1.116], −13.3% [−14.7, −11.9] vs
   no-skill; out-of-fold R² 0.238; coverage 0.939; dollar calibration 1.032 overall but 2.375 (mass class 1) to 0.746
   (class 4). Script `results/step_runs/q3_step1_baselines.py`.
-- **Next:** diagnose the linear model.
+- **Known weaknesses** (log: 2026-12-02 Diagnostics, Q3 linear model):
+  1. Omitted groupings: aircraft type 4.6%, species 3.8%, named operator 3.2% of residual variance (airport 0).
+  2. Phase × mass interaction (in-sample R² +0.011); same-information LightGBM −1.3% CRPS, with omitted features −2.2%.
+  3. Dollar scale: calibration by mass class 2.38 / 1.57 / 1.79 / 0.75 (classes 1–4) though log-scale calibration is
+     exact; residual SD 1.61–2.20 by class and a lighter-than-Gaussian upper tail. Worth ≤ 0.6% of log CRPS, so judged
+     on dollar calibration.
+  - Bias, not variance (learning curve flat); no drift over time; no influential reports.
+- **Next:** `next-step` (choose among the three weaknesses).
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
