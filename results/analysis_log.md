@@ -1003,3 +1003,39 @@
   engine model 0.7%, FAA region 0.4%; dollar calibration by era 0.89–1.11, by engine 0.99–1.26; 95% coverage 0.932–0.968
   in every segment checked; top 1% of reports hold 4.5% of CRPS; random effects: 73 aircraft types and 33 species with
   ≥ 20 reports cover 76% and 82% of reports.
+
+## 2026-12-02 Q3 Step 4: Spread model by flight phase and mass class (location-scale)
+- **Question:** does letting the predictive spread of log cost depend on flight phase and mass class fix the dollar
+  calibration by phase of the mixed model (A), without worsening CRPS or calibration by mass class?
+- **Motivation:** diagnostics of A (finding 1): dollar calibration by phase 0.76–2.09 while the geometric calibration is
+  0.99–1.01, read as a spread problem (Step 1 residual SD by phase 1.57–2.09).
+- **Plan (approved):** mean = A unchanged. Spread: Gamma GLM (log link) of squared inner-fold OOF residuals on phase
+  group + mass class, fit inside each outer fold; predictive distribution $\hat\mu_i + \hat\sigma_i z$ with $z$ the pooled
+  standardised inner-OOF residuals; dollar mean by smearing. Comparator A (class-specific residual sets). Primary: CRPS,
+  paired bootstrap over airport groups (B = 10,000, seed 42); decision mainly on dollar calibration by phase and by mass
+  class (CIs from 2,000 draws). Checks: (1) phase × class cells, operator type, animal size; (2) a wider scale model
+  (+ animal size + operator type), reported only; (3) 50/80/95% coverage by phase. 4,680 reports 1990–2023, same folds;
+  holdout not used. Script `results/step_runs/q3_step4_scale.py`, output `q3_step4_out.txt`.
+- **Deviations:** none. A's rescoring reproduces Step 3 exactly (asserted).
+- **Result:**
+  - CRPS: S 1.0611 vs A 1.0615, −0.04% [−0.14, +0.07], p = 0.496. S_wide (check 2) −0.10% [−0.22, +0.01], p = 0.084.
+  - Overall dollar calibration A 0.994 → S 1.031; Gini 0.714 → 0.720; 95% coverage 0.951 → 0.951.
+  - Dollar calibration by phase, A → S: approach 1.56 → 1.30 [1.05, 1.61]; climb 0.76 → 0.80 [0.60, 1.07]; en route
+    2.09 → 1.89 [1.53, 2.38]; ground 0.92 → 1.21 [0.97, 1.54]; unknown 1.21 → 0.89.
+  - By mass class, A → S: 1.13 → 1.22 [1.07, 1.39]; 1.13 → 1.29; 1.16 → 1.39 [1.17, 1.65]; 0.94 → 0.92. By predicted
+    decile S 0.78–1.42 (A 0.80–1.28).
+  - Fitted SD multipliers (full 1990–2023 residuals): vs ground, approach 0.88, climb 0.94, en route 0.88, unknown 0.86;
+    vs class 4–5, class 1 0.71, 2 0.84, 3 0.85. Predicted SD 1.46–2.38.
+- **Pre-specified checks:**
+  1. Cells: approach | 4–5 1.83 → 1.46, climb | 4–5 0.69 → 0.70, ground | 3 1.40 → 1.96, en route | 2 1.76 → 1.62.
+     Operator type: business 1.33 → 1.51, private 1.20 → 1.34, airline 0.90 → 0.89. Size: unchanged except unknown (≈ 3).
+  2. S_wide: phase 0.75–1.81, business 1.26; same pattern.
+  3. Coverage by phase is more even under S (95%: 0.943–0.957; A ground 0.463 / 0.757 / 0.935 at 50 / 80 / 95%).
+- **Exploratory follow-up (not in the plan):** mean log residual of A by phase × mass cell (n ≥ 50) is not zero:
+  approach | 4–5 −0.28 (SE 0.08), climb | 4–5 +0.34 (0.11), climb | 1 −0.27 (0.11), climb | 2 −0.38 (0.14),
+  ground | 3 −0.30 (0.13), ground | 4–5 +0.27 (0.13). Mass class 4–5 holds 73% of total cost, so these mean errors
+  in the dominant class drive the phase-level dollar calibration.
+- **Answer:** the spread model does not fix the phase miscalibration (approach and en route still 1.3–1.9, climb 0.8)
+  and worsens it by mass class (1.22–1.39) and by operator type; CRPS is unchanged. The phase problem is not mainly
+  spread: it sits in the mean, as a phase × mass interaction concentrated in the large aircraft that carry most cost.
+- **Decision:** not adopted; A stays the current best (user, 2026-12-02). Next: phase × mass class interaction in A's mean (Step 5).

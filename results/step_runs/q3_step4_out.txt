@@ -1,0 +1,112 @@
+fold 0 done
+fold 1 done
+fold 2 done
+fold 3 done
+fold 4 done
+
+== Primary: CRPS, location-scale (S) vs current (A); paired bootstrap over airport groups, B = 10,000
+S: CRPS 1.0611 vs A 1.0615; diff -0.0004 [-0.0015, +0.0007], -0.04% [-0.14%, +0.07%], p = 0.4960
+S_wide: CRPS 1.0604 vs A 1.0615; diff -0.0011 [-0.0023, +0.0001], -0.10% [-0.22%, +0.01%], p = 0.0836 (check 2, reported only)
+
+== Overall
+A: dollar calibration 0.994 [0.850, 1.166]; Gini 0.714 [0.666, 0.760], top 10% 0.479, top 20% 0.658; coverage 50/80/95 0.503 / 0.804 / 0.951
+S: dollar calibration 1.031 [0.882, 1.205]; Gini 0.720 [0.672, 0.765], top 10% 0.487, top 20% 0.663; coverage 50/80/95 0.502 / 0.805 / 0.951
+S_wide: dollar calibration 0.970 [0.832, 1.136]; Gini 0.726 [0.679, 0.772], top 10% 0.489, top 20% 0.675; coverage 50/80/95 0.506 / 0.804 / 0.948
+
+== Decision: by phase group and by mass class
+                     n             $cal_A  cov95_A             $cal_S  cov95_S
+segment                                                                       
+approach/descent  1788  1.56 [1.25, 1.92]    0.961  1.30 [1.05, 1.61]    0.954
+climb/departure   1078  0.76 [0.58, 1.02]    0.942  0.80 [0.60, 1.07]    0.943
+en route/local     376  2.09 [1.67, 2.66]    0.957  1.89 [1.53, 2.38]    0.957
+ground            1029  0.92 [0.73, 1.17]    0.935  1.21 [0.97, 1.54]    0.952
+unknown            409  1.21 [0.83, 1.84]    0.968  0.89 [0.61, 1.35]    0.949
+            n             $cal_A  cov95_A             $cal_S  cov95_S
+segment                                                              
+1        1102  1.13 [0.98, 1.29]    0.956  1.22 [1.07, 1.39]    0.963
+2         869  1.13 [0.80, 1.54]    0.951  1.29 [0.93, 1.78]    0.951
+3         990  1.16 [0.98, 1.39]    0.946  1.39 [1.17, 1.65]    0.955
+4-5      1719  0.94 [0.76, 1.15]    0.951  0.92 [0.75, 1.12]    0.941
+A dollar calibration by predicted decile: [0.8, 1.02, 1.28, 1.18, 0.8, 1.04, 1.19, 1.21, 1.07, 0.89]
+S dollar calibration by predicted decile: [0.83, 0.93, 1.42, 1.12, 0.78, 1.04, 1.14, 1.25, 1.14, 0.95]
+
+== Check 1: phase x mass class cells (n >= 50), operator type, animal size
+                          n             $cal_A  cov95_A             $cal_S  cov95_S
+segment                                                                            
+approach/descent | 1    386  1.17 [0.97, 1.43]    0.972  1.10 [0.91, 1.34]    0.966
+approach/descent | 2    347  1.33 [1.04, 1.72]    0.945  1.21 [0.95, 1.57]    0.939
+approach/descent | 3    367  0.98 [0.73, 1.34]    0.956  0.96 [0.71, 1.32]    0.959
+approach/descent | 4-5  688  1.83 [1.37, 2.50]    0.965  1.46 [1.10, 2.00]    0.951
+climb/departure | 1     211  1.26 [0.94, 1.71]    0.957  1.36 [1.01, 1.84]    0.957
+climb/departure | 2     185  1.24 [0.81, 2.09]    0.946  1.37 [0.89, 2.31]    0.946
+climb/departure | 3     274  1.08 [0.87, 1.38]    0.938  1.26 [1.02, 1.61]    0.953
+climb/departure | 4-5   408  0.69 [0.49, 1.00]    0.934  0.70 [0.49, 1.02]    0.929
+en route/local | 1      256  1.15 [0.88, 1.53]    0.945  1.09 [0.83, 1.45]    0.949
+en route/local | 2       81  1.76 [1.28, 2.59]    0.988  1.62 [1.19, 2.38]    0.988
+ground | 1              239  1.05 [0.85, 1.35]    0.937  1.28 [1.04, 1.65]    0.975
+ground | 2              225  0.98 [0.59, 1.71]    0.947  1.28 [0.77, 2.23]    0.956
+ground | 3              258  1.40 [0.91, 2.20]    0.934  1.96 [1.28, 3.07]    0.950
+ground | 4-5            307  0.77 [0.57, 1.07]    0.925  1.00 [0.74, 1.38]    0.935
+unknown | 3              66  1.32 [1.01, 1.86]    0.970  1.19 [0.91, 1.69]    0.970
+unknown | 4-5           302  1.19 [0.79, 1.88]    0.967  0.85 [0.57, 1.35]    0.940
+                  n             $cal_A  cov95_A             $cal_S  cov95_S
+segment                                                                    
+airline/other  2115  0.90 [0.74, 1.10]    0.946  0.89 [0.73, 1.08]    0.940
+business       2008  1.33 [1.09, 1.61]    0.958  1.51 [1.24, 1.82]    0.961
+government      118  1.00 [0.63, 1.82]    0.932  1.04 [0.65, 1.88]    0.949
+private         439  1.20 [0.77, 1.91]    0.948  1.34 [0.88, 2.11]    0.957
+            n             $cal_A  cov95_A             $cal_S  cov95_S
+segment                                                              
+Large    1811  0.94 [0.74, 1.22]    0.959  1.00 [0.79, 1.29]    0.957
+Medium   1880  1.06 [0.86, 1.31]    0.951  1.05 [0.86, 1.29]    0.951
+Small     850  0.96 [0.75, 1.25]    0.932  1.02 [0.79, 1.31]    0.934
+Unknown   139  3.08 [2.29, 4.28]    0.971  2.97 [2.17, 4.18]    0.971
+
+== Check 2: wider scale model (+ animal size + operator type), reported only
+                     n        $cal_S_wide  cov95_S_wide
+segment                                                
+approach/descent  1788  1.24 [1.00, 1.52]         0.947
+climb/departure   1078  0.75 [0.56, 1.01]         0.946
+en route/local     376  1.81 [1.48, 2.24]         0.949
+ground            1029  1.14 [0.91, 1.45]         0.950
+unknown            409  0.84 [0.57, 1.28]         0.949
+                  n        $cal_S_wide  cov95_S_wide
+segment                                             
+airline/other  2115  0.88 [0.73, 1.06]         0.941
+business       2008  1.26 [1.03, 1.52]         0.953
+government      118  1.32 [0.87, 2.39]         0.983
+private         439  1.22 [0.79, 1.92]         0.950
+
+== Check 3: 50 / 80 / 95% coverage by phase
+A 
+                   cover50_A  cover80_A  cover95_A
+approach/descent      0.522      0.818      0.961
+climb/departure       0.496      0.801      0.942
+en route/local        0.519      0.840      0.957
+ground                0.463      0.757      0.935
+unknown               0.528      0.831      0.968
+S 
+                   cover50_S  cover80_S  cover95_S
+approach/descent      0.506      0.809      0.954
+climb/departure       0.509      0.804      0.943
+en route/local        0.497      0.830      0.957
+ground                0.491      0.793      0.952
+unknown               0.501      0.802      0.949
+
+== Scale model on all 1990-2023 OOF residuals of A (exploratory): SD multipliers exp(gamma / 2)
+                                                         sd_multiplier  ci_low  ci_high
+Intercept                                                        2.374   2.240    2.517
+C(phase_group, Treatment('ground'))[T.approach/descent]          0.882   0.831    0.936
+C(phase_group, Treatment('ground'))[T.climb/departure]           0.939   0.879    1.004
+C(phase_group, Treatment('ground'))[T.en route/local]            0.882   0.801    0.970
+C(phase_group, Treatment('ground'))[T.unknown]                   0.855   0.780    0.937
+C(mass_class, Treatment('4-5'))[T.1]                             0.713   0.669    0.760
+C(mass_class, Treatment('4-5'))[T.2]                             0.840   0.787    0.896
+C(mass_class, Treatment('4-5'))[T.3]                             0.850   0.799    0.904
+Predicted SD by phase and class (fold mean):
+                     1     2     3   4-5
+approach/descent  1.51  1.78  1.79  2.10
+climb/departure   1.61  1.91  1.91  2.25
+en route/local    1.52  1.79  1.80  2.11
+ground            1.71  2.01  2.03  2.38
+unknown           1.46  1.74  1.73  2.03
