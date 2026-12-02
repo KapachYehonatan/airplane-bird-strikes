@@ -6,8 +6,8 @@
 - **Type:** three questions (README "Analysis plan"): airport ranking and forecasting (Q1, closed 2026-11-28), damage
   drivers (Q2, closed 2026-11-28), repair cost by strike profile (Q3, closed 2026-12-02). The project ends with Q3 (user, 2026-12-02);
   the README's quasi-experiments and monthly forecasting are dropped.
-- **Deliverable:** consulting-style case study with a one-page executive summary; Streamlit dashboard
-  (*Airport Wildlife Risk Explorer*); tested data-cleaning functions.
+- **Deliverable:** one-page executive summary (`results/executive_summary.md`) and tested data-cleaning functions;
+  the Streamlit dashboard was dropped by the user (2026-12-02).
 - **Goal for Q1:** see the Q1 protocol (judged from the evidence, no fixed thresholds).
 
 ## Data
@@ -280,7 +280,7 @@
 - **Tried, not adopted:** Step 4, spread model by phase and mass class on A: CRPS −0.04% [−0.14, +0.07], phase dollar
   calibration still 0.80–1.89, by class worse (log: Q3 Step 4). Step 6, the same spread with class shapes on I: CRPS
   −0.07% [−0.13, −0.01], overall dollar calibration 1.12, ground 1.33 (log: Q3 Step 6).
-- **Next:** project deliverables (executive summary, Streamlit dashboard); no further modelling questions.
+- **Deliverables:** executive summary `results/executive_summary.md` (2026-12-02); dashboard dropped by the user.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,

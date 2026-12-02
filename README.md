@@ -7,7 +7,7 @@ This project uses the FAA Wildlife Strike Database, which holds about 361k repor
 and wildlife in the US from 1990 to 2026. It ranks airports fairly by risk, finds what drives damage,
 and estimates what a damaging strike costs to repair by strike profile.
 
-> Status: the three analysis questions are done and each was confirmed once on held-out data: airport ranking (Q1), damage drivers (Q2) and repair cost by strike profile (Q3). The executive summary and dashboard are next.
+> Status: the three analysis questions are done and each was confirmed once on held-out data: airport ranking (Q1), damage drivers (Q2) and repair cost by strike profile (Q3). The [executive summary](results/executive_summary.md) is done.
 
 ## Data
 
@@ -138,8 +138,7 @@ From [09_cost_model](notebooks/09_cost_model.ipynb) (4,680 airplane strike repor
 
 ## Deliverables
 
-- A consulting-style case study report with a one-page executive summary
-- A Streamlit dashboard, *Airport Wildlife Risk Explorer*, showing a risk calendar, top species and a peer benchmark for each airport
+- A one-page [executive summary](results/executive_summary.md) ✅
 - Tested data-cleaning functions
 
 ## Project structure
