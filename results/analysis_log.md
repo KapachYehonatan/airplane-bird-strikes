@@ -1241,3 +1241,37 @@
   non-significant factor is not evidence of non-replication.
 - **Caveat to report:** 2024–25 strike counts and damage were used by Q1 and Q2 (not costs); costs of 2024–26 have never
   been modelled; 2026 costs may be entered with a lag.
+
+## 2026-12-02 Q3 holdout confirmation: result (holdout used once)
+- **Run:** `notebooks/09_cost_model.ipynb` section 6, exactly as planned (previous entry); no deviations. The notebook
+  also reproduces the CV numbers (CRPS 1.0571, skill −16.0% [−17.4, −14.5] vs no-skill) and gives the effects and the
+  profile table (`results/tables/09_*.csv`, figures `09_profile_costs_airliners.png`, `09_holdout_calibration.png`).
+- **Data:** 321 costed airplane reports (2024: 141, 2025: 123, Jan–Aug 2026: 57), 242 airport groups.
+- **Primary:** CRPS I 1.239 vs no-skill 1.523: −18.6% [−22.7, −14.4], p < 1e−4 (CV −16.0%). 2024–25 −18.5%, 2026 −19.4%.
+  Absolute CRPS is higher than in CV (1.239 vs 1.057) because the holdout is more dispersed (no-skill 1.523 vs 1.258).
+- **Secondary:**
+  - R² (log) 0.283 (CV 0.274); median |log error| 1.35 (CV 1.20); mean log residual −0.24 (2024 −0.04, 2025 −0.45,
+    2026 −0.29): typical recent costs are lower than predicted.
+  - Coverage 50 / 80 / 95%: 0.433 / 0.729 / 0.919 (CV 0.505 / 0.804 / 0.952); residual SD by class 1.68 / 2.06 / 2.51 /
+    2.44 (CV 1.55 / 1.84 / 1.87 / 2.15): intervals too narrow out of time.
+  - Dollar calibration: 2024–25 0.96 [0.62, 1.69] (simulated range 0.55–1.91); all 0.52 [0.25, 1.55] (simulated
+    0.56–1.81); 2026 0.16 (simulated 0.32–3.86). By class 0.72 / 1.34 / 1.69 / 0.48, each inside its simulated range
+    except class 4–5 (0.48 vs 0.52–1.94). Descriptive (post hoc): one report, an A-330 Canada goose strike in climb in
+    January 2026 with a $60M repair cost (predicted $1.9M), holds 52% of all holdout cost; without it the overall
+    ratio is 1.05. By predicted quintile the holdout follows the CV curve except the top quintile.
+  - Cost capture: Gini 0.857 overall (driven by the $60M report, which the model ranked near the top), 0.670 in
+    2024–25 (CV 0.730); top-10% share 0.689 (2024–25 0.346).
+  - I vs A (no interaction): −0.3% [−1.5, +0.9], p = 0.66: the interaction's CV gain (−0.42%) is not confirmed (low power).
+- **Check (known size only, 281 reports):** skill and calibration as overall (dollar 0.50, R² 0.291, coverage 0.918).
+- **Confirmatory effects (refit on the holdout, BH across 9 factors):** animal size χ² 15.0 (q = 0.017), engine type
+  (q = 0.038), number struck (q = 0.038) replicate; mass (q = 0.37), phase (0.39), height (0.47), time of day (0.80),
+  operator type (0.21), phase × mass (0.54) not significant. 23 of 28 levels with ≥ 10 holdout reports keep their sign.
+  τ̂ species 0.91 on the holdout (0.42 in 1990–2023).
+- **Answer:** out of time, the model ranks and discriminates costs as well as in CV (skill −18.6%, R² 0.28), and its
+  dollar means are calibrated in 2024–25; the overall dollar shortfall is one $60M event, consistent with the heavy tail
+  the model already assumes but at its edge. Two limits show up: the predictive intervals are too narrow out of time,
+  and typical 2025–26 costs are about 25–35% below prediction (possibly entry lag). Size, engine and number struck
+  replicate; the other factors are not significant on 321 reports.
+- **Caveat:** 2024–25 strike counts and damage were used by Q1 and Q2 (not their costs); 2026 is the only never-analysed
+  year. The holdout is now used and no longer clean.
+- **Decision:** Q3 closed with model I (auto-run under the user's "Both", 2026-12-02); no model change after the holdout.

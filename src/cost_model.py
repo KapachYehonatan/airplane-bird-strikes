@@ -9,7 +9,7 @@ mass class (1, 2, 3, 4-5); expected dollar cost by smearing within the class.
 import numpy as np
 import pandas as pd
 import patsy
-from scipy import linalg, optimize
+from scipy import linalg, optimize, stats
 from sklearn.model_selection import GroupKFold
 
 from src.damage_model import add_model_columns
@@ -144,6 +144,12 @@ def crps_empirical(errors, residuals):
     abs_sum = errors * k - prefix[k] + (prefix[n] - prefix[k]) - errors * (n - k)
     spread = 2 * np.sum(r * (2 * np.arange(1, n + 1) - n - 1)) / (2 * n ** 2)
     return abs_sum / n - spread
+
+
+def crps_gaussian(y, mu, sigma):
+    """CRPS of N(mu, sigma^2) at y (closed form), per observation; used for the no-skill comparator."""
+    z = (y - mu) / sigma
+    return sigma * (z * (2 * stats.norm.cdf(z) - 1) + 2 * stats.norm.pdf(z) - 1 / np.sqrt(np.pi))
 
 
 def score_predictive(test, mu, train, resid):
