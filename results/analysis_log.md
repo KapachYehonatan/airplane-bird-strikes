@@ -920,3 +920,18 @@
   monthly and per-airport annual totals are not predictable beyond an expected value with a very wide interval. In
   addition, totals cover only costed reports (17.5% of airline and 37.9% of business/private damaging strikes), so they
   are not the total repair bill.
+
+## 2026-12-02 Protocol change (Q3): goal is expected cost by strike profile; the project ends with Q3
+- **Decision (user):** the project finishes with Q3; quasi-experiments and monthly forecasting are dropped. Next-year
+  per-airport cost prediction is not a goal. Q3's main output is expected repair cost by strike profile.
+- **Why:** per-report R² is about 0.24 out of fold, near the 0.27 reached by LightGBM with every pre-strike feature, and
+  airport-year totals are dominated by single strikes (log entries above). Expected cost by profile is well
+  discriminated and calibrated: out of fold, the top 10% / 20% of reports by predicted expected cost hold 50.8% / 64.8%
+  of observed cost (perfect ranking: 83.0% / 91.3%), normalised Gini 0.697; observed mean cost rises ×94 from the lowest
+  to the highest predicted decile (\$11.9k to \$1.12M).
+- **Changes:** goal amended to calibrated and discriminating expected cost by profile; cost capture (normalised Gini,
+  top 10% / 20% share) and dollar calibration by mass class and predicted decile added as pre-specified secondary
+  metrics. CRPS stays primary. Made before any Step 3 result.
+- **Agreed next step (user, 2026-12-02):** Step 3, one round with two candidates against the current model (Holm): a
+  mixed model with random intercepts for aircraft type and species, and a tuned CatBoost with every pre-strike feature.
+  Struck-part flags and damage level stay excluded (consequences of the strike, not a profile the airport can act on).

@@ -3,8 +3,9 @@
 ## Goal
 - **Question:** an airport authority wants to know where and when its wildlife risk is highest, and where to
   spend its wildlife-control budget.
-- **Type:** several questions (see README "Analysis plan"): airport ranking and forecasting (Q1, closed
-  2026-11-28), inference on damage drivers (Q2, next), cost modelling, quasi-experiments, monthly forecasting.
+- **Type:** three questions (README "Analysis plan"): airport ranking and forecasting (Q1, closed 2026-11-28), damage
+  drivers (Q2, closed 2026-11-28), repair cost by strike profile (Q3). The project ends with Q3 (user, 2026-12-02);
+  the README's quasi-experiments and monthly forecasting are dropped.
 - **Deliverable:** consulting-style case study with a one-page executive summary; Streamlit dashboard
   (*Airport Wildlife Risk Explorer*); tested data-cleaning functions.
 - **Goal for Q1:** see the Q1 protocol (judged from the evidence, no fixed thresholds).
@@ -140,8 +141,10 @@
   effect. **Not** expected annual loss per airport (README plan, dropped by the user 2026-12-02): costs are reported
   for 17.5% of airline damaging strikes vs 37.9% for business and private owners, so a per-airport loss would mostly
   measure an airport's general-aviation share and cost-reporting propensity. Why: the severity question can be
-  answered within the costed reports; the loss question cannot without untestable assumptions. A frequency × damage ×
-  severity summary by strike profile (Q1 × Q2 × Q3) may be reported at the end, descriptive and caveated.
+  answered within the costed reports; the loss question cannot without untestable assumptions. **Main output
+  (amended by the user 2026-12-02): expected repair cost by strike profile** (e.g. species or size group × phase ×
+  aircraft class) with CIs; next-year per-airport cost prediction is not a goal (single strikes dominate airport-year
+  totals: log entry "How predictable is total reported repair cost").
 - **Outcome:** log of `cost_repairs_infl_adj` (repair cost only; `cost_other*` is a different mechanism). Why: the cost
   is heavy-tailed (top 1% of costed strikes hold about half of total cost, EDA 03); dollar-scale means are
   back-transformed from the predictive distribution ($\exp(\mu + \sigma^2/2)$ or a smearing correction).
@@ -162,7 +165,11 @@
   Gaussian predictive distributions, sample-based energy form otherwise). Why: proper, scores the predicted spread that
   the dollar-scale mean depends on, robust to outliers, and stays valid if the model class changes (as in Q1).
   Secondary: RMSE and R² of log cost; median absolute log error; dollar-scale calibration (Σ predicted mean cost /
-  Σ observed) overall and by decile; 95% interval coverage.
+  Σ observed) overall, by mass class and by predicted decile; 95% interval coverage; **profile-level (added
+  2026-12-02):** cost capture (normalised Gini of observed cost ordered by predicted expected cost; share of observed cost
+  in the top 10% and 20% of reports), with group-bootstrap CIs. Why: the output is expected cost by profile, whose
+  quality is calibration and discrimination between profiles, not per-report R² (ceiling ≈ 0.27 with pre-strike
+  information).
 - **Comparing models:** paired bootstrap over airport groups of the per-report CRPS difference (B = 10,000, seed 42);
   95% percentile CI; two-sided p; Holm across candidates when a round has several.
 - **Model building:** start with the mean log cost (no-skill) and a linear model on log cost with the Q2 strike
@@ -173,8 +180,9 @@
   1990–2023, confirmatory from the frozen specification refitted on the holdout; Benjamini–Hochberg FDR (q < 0.05)
   across the factor-level tests.
 - **Decisions:** no fixed thresholds, δ or stopping rule; each step judged from the evidence.
-- **Goal (judged):** a calibrated severity model (log-scale and dollar-scale) with interpretable cost multipliers per
-  factor, whose out-of-time accuracy on the holdout is close to the CV estimate.
+- **Goal (judged; amended 2026-12-02):** expected cost by strike profile that is calibrated in dollars (overall, by
+  mass class, by predicted decile) and discriminates between profiles (cost capture), with interpretable cost
+  multipliers per factor; out-of-time quality on the holdout close to the CV estimate.
 - **Key limitation:** cost reporting is selected on operator type and probably on cost itself (expensive events are
   more likely to be costed), so effects describe reported costs.
 
