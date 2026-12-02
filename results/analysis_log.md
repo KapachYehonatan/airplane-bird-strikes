@@ -886,3 +886,18 @@
   predicted mean within class (0.930–0.962) and residual SD does not depend on the mean within class (1.59–1.63 in
   class 1, 2.08–2.29 in 4–5); dollar calibration by era 0.87–1.08; smearing factors stable across folds (CV 2.5–5.3%),
   though the top 1% of residuals give 17–28% of each factor (the observed top 1% hold 20–35% of class cost).
+
+## 2026-12-02 Point-prediction metrics of the Q3 current model (exploratory)
+- **Why:** the user asked for MAE, RMSE and R² to judge whether per-report prediction is good enough or needs a major
+  change. Out-of-fold, same folds, 4,680 reports; holdout not used. Script `results/step_runs/q3_point_metrics.py`.
+- **Log scale (95% CIs over airport groups):** current model MAE 1.518 [1.481, 1.556], RMSE 1.955 [1.907, 2.001],
+  R² 0.237 [0.213, 0.261], median absolute error 1.215 (typical factor ×3.4), Spearman 0.487; 31% / 46% / 78% of
+  reports within a factor of 2 / 3 / 10. No-skill: MAE 1.761, RMSE 2.239, R² 0.
+- **Ceiling with pre-strike information:** LightGBM with every pre-strike feature (incl. species, aircraft type,
+  operator, month, weather, region) R² 0.269, MAE 1.486. Context only (post-outcome, not allowed): adding damage level
+  to the linear model gives R² 0.443.
+- **Dollar scale (expected cost):** MAE \$285k vs \$325k no-skill, R² 0.067; the top 1% of costs hold 42% of cost and 89%
+  of the dollar squared error, so dollar R² measures a few dozen reports.
+- **Reading:** per-report prediction is poor, but close to what the pre-strike information allows (R² 0.24 vs 0.27);
+  the remaining variance is in the outcome given that information, so a larger model class cannot fix it. Q3's value is
+  in the cost multipliers and calibrated averages over groups of strikes.
