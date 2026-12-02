@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildlife Strike Risk: Executive Summary</title>
+<style>
+:root { --text: #1f1f1d; --muted: #6b6a66; --rule: #e3e2de; --accent: #2a78d6; --soft: #f6f6f4; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--text); background: #fff;
+       font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 48px 28px 64px; }
+h1 { font-size: 26px; line-height: 1.25; margin: 0 0 14px; letter-spacing: -0.01em; }
+h2 { font-size: 17px; margin: 34px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+p { margin: 6px 0; }
+h1 + p, h1 + p + p { color: var(--muted); }
+strong { font-weight: 600; }
+ul, ol { margin: 8px 0; padding-left: 22px; }
+li { margin: 4px 0; }
+li > ul { margin: 2px 0; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12.5px; padding: 6px 10px;
+     border-bottom: 1px solid var(--text); vertical-align: bottom; }
+td { padding: 6px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td.num, th.num { text-align: right; }
+td.num, td:nth-child(2) { white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+h2:first-of-type + ul { background: var(--soft); border-left: 3px solid var(--accent); padding: 12px 16px 12px 34px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+em { font-style: italic; }
+main > p:last-child { margin-top: 28px; color: var(--muted); font-size: 13px; }
+@media print {
+  @page { margin: 14mm; }
+  body { font-size: 10pt; }
+  main { max-width: none; padding: 0; }
+  h1 { font-size: 18pt; }
+  h2 { font-size: 12pt; margin-top: 16px; break-after: avoid; }
+  table { font-size: 9pt; break-inside: avoid; }
+  a { color: var(--text); }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Wildlife Strike Risk: Executive Summary</h1>
+<p><strong>Question:</strong> where and when is wildlife-strike risk highest, and where should the wildlife-control budget go?</p>
+<p><strong>Data:</strong> FAA Wildlife Strike Database (361k US reports, 1990–2026) and FAA airport traffic counts.</p>
+<h2>Bottom line</h2>
+<ul>
+<li><strong>A few dozen airports stand out.</strong> 34 of 516 towered airports report strikes at more than twice the national rate,
+even at the low end of their uncertainty range.</li>
+<li><strong>Repair cost comes from large animals and from departures, not from the small birds behind most strikes.</strong></li>
+<li><strong>Budget on averages.</strong> A single strike's cost can't be predicted; the cost of many strikes can.</li>
+</ul>
+<h2>1. Where: airports with the highest reported strike rates (2023)</h2>
+<table>
+<thead>
+<tr>
+  <th>Airport</th>
+  <th class="num">Strikes per 10,000 operations</th>
+  <th class="num">95% range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Southwest Florida (RSW)</td>
+  <td class="num">16.0</td>
+  <td class="num">12.0–21.3</td>
+</tr>
+<tr>
+  <td>Tweed New Haven (HVN)</td>
+  <td class="num">14.7</td>
+  <td class="num">10.4–20.3</td>
+</tr>
+<tr>
+  <td>Memphis (MEM)</td>
+  <td class="num">14.2</td>
+  <td class="num">10.7–18.5</td>
+</tr>
+<tr>
+  <td>Sioux City (SUX)</td>
+  <td class="num">14.1</td>
+  <td class="num">9.7–19.8</td>
+</tr>
+<tr>
+  <td>Kansas City (MCI)</td>
+  <td class="num">14.0</td>
+  <td class="num">10.4–18.5</td>
+</tr>
+<tr>
+  <td>Sacramento (SMF)</td>
+  <td class="num">13.7</td>
+  <td class="num">10.4–18.1</td>
+</tr>
+<tr>
+  <td><strong>National rate</strong></td>
+  <td class="num"><strong>2.8</strong></td>
+  <td class="num"></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The forecast held on held-out 2024–25 data.</strong> Its error was 15% smaller than simply carrying last year's
+rate forward, and 94% of airport-years fell inside the 95% ranges.</li>
+<li><strong>Airport rates shift by roughly a quarter from year to year,</strong> so the ranking needs a yearly refresh.</li>
+<li><strong>The exact order is uncertain:</strong> neighbouring airports' ranges overlap.</li>
+</ul>
+<h2>2. When strikes happen and what makes them damaging</h2>
+<ul>
+<li><strong>Timing:</strong> strikes peak July–October, but <em>damaging</em> strikes peak in the spring and autumn migrations (April and
+October).</li>
+<li><strong>Odds of damage once a strike happens</strong> (confirmed on 2026 data):</li>
+</ul>
+<table>
+<thead>
+<tr>
+  <th>Factor</th>
+  <th class="num">Damage odds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Large animal vs small</td>
+  <td class="num">×11</td>
+</tr>
+<tr>
+  <td>Medium animal vs small</td>
+  <td class="num">×9</td>
+</tr>
+<tr>
+  <td>2–10 animals vs one</td>
+  <td class="num">×1.9</td>
+</tr>
+<tr>
+  <td>Above 10,000 ft vs 0–100 ft</td>
+  <td class="num">×7</td>
+</tr>
+<tr>
+  <td>Small aircraft vs airliner</td>
+  <td class="num">×1.6–2.5</td>
+</tr>
+</tbody>
+</table>
+<h2>3. What a damaging strike costs on airliners (2026 dollars)</h2>
+<table>
+<thead>
+<tr>
+  <th>Animal</th>
+  <th>Flight phase</th>
+  <th class="num">Repair cost of a damaging strike</th>
+  <th class="num">95% range</th>
+  <th class="num">Share of strikes that damage</th>
+  <th class="num">Expected cost per strike</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Large</td>
+  <td>Climb</td>
+  <td class="num">$1.26M</td>
+  <td class="num">$0.98–2.21M</td>
+  <td class="num">52%</td>
+  <td class="num">$652k</td>
+</tr>
+<tr>
+  <td>Large</td>
+  <td>Ground roll</td>
+  <td class="num">$0.91M</td>
+  <td class="num">$0.65–1.60M</td>
+  <td class="num">17%</td>
+  <td class="num">$157k</td>
+</tr>
+<tr>
+  <td>Large</td>
+  <td>Approach</td>
+  <td class="num">$0.38M</td>
+  <td class="num">$0.30–0.66M</td>
+  <td class="num">38%</td>
+  <td class="num">$145k</td>
+</tr>
+<tr>
+  <td>Medium</td>
+  <td>Climb</td>
+  <td class="num">$0.66M</td>
+  <td class="num">$0.52–1.18M</td>
+  <td class="num">21%</td>
+  <td class="num">$136k</td>
+</tr>
+<tr>
+  <td>Medium</td>
+  <td>Approach</td>
+  <td class="num">$0.18M</td>
+  <td class="num">$0.14–0.27M</td>
+  <td class="num">13%</td>
+  <td class="num">$24k</td>
+</tr>
+<tr>
+  <td>Small</td>
+  <td>Approach</td>
+  <td class="num">$0.13M</td>
+  <td class="num">$0.10–0.23M</td>
+  <td class="num">2%</td>
+  <td class="num">$2.5k</td>
+</tr>
+</tbody>
+</table>
+<p>On light aircraft, a damaging strike costs $6k–38k.</p>
+<p><strong>Where the money goes</strong> (2016–2023 strike mix):</p>
+<table>
+<thead>
+<tr>
+  <th>Group</th>
+  <th class="num">Share of strikes</th>
+  <th class="num">Share of expected repair cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Large animals</td>
+  <td class="num">8%</td>
+  <td class="num">56%</td>
+</tr>
+<tr>
+  <td>Small animals</td>
+  <td class="num">76%</td>
+  <td class="num">16%</td>
+</tr>
+<tr>
+  <td>Climb / departure phase</td>
+  <td class="num">14%</td>
+  <td class="num">43%</td>
+</tr>
+<tr>
+  <td>Large animals in climb, airliners</td>
+  <td class="num">0.8%</td>
+  <td class="num">23%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Single strikes vary widely.</strong> A large-animal climb strike on an airliner has a median cost of $150k, but 80% of
+such strikes fall between $8k and $2.4M.</li>
+<li><strong>The cost model held on 2024 – Aug 2026 data:</strong><ul>
+<li>Its ranking of strikes by cost was as accurate as in development.</li>
+<li>Its predicted 2024–25 cost total was 4% below the actual total.</li>
+<li>One $60M Airbus A330 goose strike (January 2026) made up half of all cost in that period.</li>
+</ul>
+</li>
+</ul>
+<h2>Recommendations</h2>
+<ol>
+<li><strong>Focus airport attention on the high-rate group</strong> (34 airports above twice the national rate) and refresh the list
+every year. Check whether a high rate reflects reporting effort before acting on it.</li>
+<li><strong>Target large animals</strong> (deer, geese, raptors, vultures) over the small birds that make up most strikes.</li>
+<li><strong>Prioritise departure paths and runways at airports with airliner traffic:</strong> climb strikes are 14% of strikes but
+43% of expected repair cost.</li>
+<li><strong>Concentrate seasonal effort on the April and October migrations,</strong> when damaging strikes peak.</li>
+<li><strong>Improve cost reporting.</strong> Costs are recorded for only 25% of damaging strikes; complete records would allow
+airport-level repair budgets.</li>
+</ol>
+<h2>Limits</h2>
+<ul>
+<li><strong>Reporting is voluntary.</strong> Airport rates mix wildlife risk with how actively each airport reports strikes.</li>
+<li><strong>Cost figures are probably too high.</strong> Costs are more often reported for expensive events, so the comparison
+between strike types is more reliable than the dollar amounts.</li>
+<li><strong>Results are associations.</strong> This analysis does not show which control measures work.</li>
+<li><strong>The held-out data were not fully fresh.</strong> Part of 2024–25 had been seen in earlier work; only 2026 was never
+analysed before.</li>
+</ul>
+<p><em>Methods and every modelling step: <a href="../README.md">README</a> and <a href="analysis_log.md">analysis log</a>.</em></p>
+</main>
+</body>
+</html>

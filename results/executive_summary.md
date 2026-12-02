@@ -1,6 +1,7 @@
 # Wildlife Strike Risk: Executive Summary
 
 **Question:** where and when is wildlife-strike risk highest, and where should the wildlife-control budget go?
+
 **Data:** FAA Wildlife Strike Database (361k US reports, 1990–2026) and FAA airport traffic counts.
 
 ## Bottom line
