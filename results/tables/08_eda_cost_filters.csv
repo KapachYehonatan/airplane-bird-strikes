@@ -1,0 +1,5 @@
+reason,rows_before,rows_after,rows_dropped
+Holdout: drop incident years 2024 onward,361256,296741,64515
+Q3: years 1990-2023,296741,296741,0
+Q3: airplanes,296741,208228,88513
+Q3: repair cost reported (> 0),208228,4680,203548

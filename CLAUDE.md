@@ -236,7 +236,9 @@
 ### Q3
 - **Protocol:** approved 2026-12-02 (with amendments: CRPS primary, holdout to Aug 2026, operator type
   as covariate, post-outcome exclusions listed).
-- **Next:** EDA on costed airplane reports 1990–2023.
+- **EDA:** done 2026-12-02 (log entry "EDA (exploratory): Q3 repair cost of costed airplane strikes", notebook 08);
+  4,680 costed airplane reports 1990–2023, log cost ≈ Gaussian (SD 2.24), residual SD grows with aircraft size.
+- **Next:** baseline (no-skill mean log cost; linear model on log cost).
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
@@ -245,7 +247,8 @@
   `python -m pytest` must pass.
 - **Helpers:** `src/filters.py::drop_holdout` right after loading data, and `filter_rows` for every other row
   filter; `src/plots.py::set_plot_style, save_figure, label_line_ends`; `src/airport_year.py::build_airport_year`;
-  `src/rate_model.py::forecast_scores, airport_rates`; `src/scoring.py::score_pmf, paired_bootstrap, holm_adjust`; `src/damage_data.py::build_damage_table` (Q2 table; drops 2026).
+  `src/rate_model.py::forecast_scores, airport_rates`; `src/scoring.py::score_pmf, paired_bootstrap, holm_adjust`; `src/damage_data.py::build_damage_table` (Q2 table; drops 2026);
+  `src/cost_data.py::build_cost_table` (Q3 table, 1990–2023 by default).
 - **Pitfalls:**
   - On Windows, scripts that use multiprocessing (e.g. PyMC sampling) need an `if __name__ == "__main__":` guard.
   - Store operations as int64; compute rates before multiplying by totals.

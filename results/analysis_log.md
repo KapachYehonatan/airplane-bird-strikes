@@ -698,3 +698,41 @@
   heteroscedastic model or GBM is compared later); holdout ends August 2026 (September onward incomplete), with 2026
   calibration checked separately because costs may be entered with a lag; operator type is a covariate; post-outcome
   fields listed as excluded predictors; the EDA checks for a residual cost trend within 1990–2023.
+
+## 2026-12-02 EDA (exploratory): Q3 repair cost of costed airplane strikes
+- **Data:** 4,680 airplane strike reports with a repair cost > 0, 1990–2023 (`src/cost_data.py::build_cost_table`);
+  holdout (2024 onward) dropped on loading. 1,945 CV groups (1,160 airports + 785 reports without an airport).
+  Notebook `08_eda_cost.ipynb`; filters in `results/tables/08_eda_cost_filters.csv`.
+- **Findings → implications:**
+  1. Log cost is close to Gaussian: mean 9.87, SD 2.24, skew −0.07, excess kurtosis 0.10; top 1% of reports hold 42% of
+     cost → Gaussian model on log cost; CRPS on the log scale as planned. 59% of nominal costs are whole thousands
+     (estimates); rounding error is negligible on the log scale.
+  2. Residual spread grows with aircraft size: OLS residual SD 1.59 (mass class 1) vs 2.18 (class 4); piston 1.64 vs
+     turbofan 2.04 → a constant-variance model is miscalibrated in dollars by a factor ≈ 3.0 between classes 1 and 4.
+     First candidate after the baseline: a variance model (log σ by mass class or engine type).
+  3. Main drivers (descriptive OLS, all candidate factors, in-sample R² 0.254, residual SD 1.94): large vs small animal
+     ×3.6, medium ×1.7; 2–10 animals ×2.0, 11+ ×4.2; piston vs turbofan ×0.15, turboprop ×0.44; mass class 1 vs 4 ×0.46,
+     class 5 ×2.1; airborne vs ground ×0.6; height bands flat among airborne strikes (×1.35–1.6 vs 0 ft each) → all in
+     the baseline; airborne height bands are a pooling candidate.
+  4. Animal size is masked marginally (×2.0 large vs small) by aircraft size: within mass class it is ×3.7–5.8 →
+     report adjusted effects only.
+  5. Operator type reverses after adjustment: private ×0.38 marginally, ×1.91 vs airline/other with aircraft held fixed
+     (business ×1.45) → consistent with fuller costing by owners (selection); keep as a control, not a cost driver.
+  6. Cost level flat over time (era means 9.78, 10.00, 9.83, 9.77; within mass class up to ±0.5 with no direction),
+     but cost-reporting propensity is not (airline 7% → 26% → 14%, business/private 24% → 51% → 29% of damaging strikes)
+     → era (4 levels) as a reporting control; carrying the last level forward to the holdout is supported.
+  7. Costs are entered late: 26% / 47% / 58% of 2016–2023 costed reports were last updated within 90 / 180 / 300 days;
+     reports updated after 2 years cost ×1.6 more → the Jan–Aug 2026 holdout reports are likely the early, cheaper
+     subset; report 2026 calibration separately (as pre-stated).
+  8. Missing fields go with lower cost (unidentified species ×0.51, no airport ×0.46, missing size ×0.80); missingness
+     is lower than in Q2 (size 3%, phase 9%, airborne height 7%, time of day 12%, species 32%) → missing as its own
+     level; pool unknown mass (10), engine (15) and number struck (6) into the modal level.
+  9. Residual clustering is small: ICC airport 0.000, species 0.038, named operator 0.023, aircraft type 0.038 →
+     random intercepts for species and aircraft type are later candidates; airport-grouped CV costs little.
+  10. Collinearity: private owners fly class 1 (373 of 439), airlines class 4 (1,515 of 2,115); engine type nests in
+     mass; en-route strikes are 68% class 1 → marginal operator, phase and engine contrasts are aircraft contrasts.
+  11. Damage level would dominate (substantial vs minor ×16) but is post-outcome; excluded with `aos`, `cost_other*`
+     → expect R² ≈ 0.25.
+- **Candidate hypotheses (to test later, not tested here):** heteroscedastic variance by mass/engine (finding 2);
+  random intercepts for species and aircraft type (finding 9); pooled airborne height (finding 3); size × mass
+  interaction (finding 4); GBM benchmark.
