@@ -249,12 +249,15 @@
   0.497 / 0.799 / 0.947. Scripts `results/step_runs/q3_step1_baselines.py`, `q3_step2_empirical.py`.
 - **Previous best:** Step 1 linear model, Gaussian constant variance: CRPS 1.091 [1.065, 1.116], −13.3% vs no-skill;
   dollar calibration 2.38 (mass class 1) to 0.75 (class 4). (log: 2026-12-02 Q3 Step 1)
-- **Known weaknesses** (from the Step 1 diagnostics; mean model unchanged):
-  1. Omitted groupings: aircraft type 4.6%, species 3.8%, named operator 3.2% of residual variance (airport 0).
-  2. Phase × mass interaction (in-sample R² +0.011); same-information LightGBM −1.3% CRPS, with omitted features −2.2%.
-  3. Business owners' dollar means 27% too high [4%, 55%] after Step 2 (log: Q3 Step 2).
-  - Bias, not variance (learning curve flat); no drift over time; no influential reports.
-- **Next:** diagnose the Step 2 model.
+- **Known weaknesses** (log: 2026-12-02 Diagnostics, Q3 Step 2 model):
+  1. Omitted groupings: OOF shrunken group means for aircraft type (−0.78%) and species (−0.59%) together −1.37%
+     [−1.94, −0.83] CRPS; named operator −0.12% (n.s.).
+  2. Mean form: same-information LightGBM −1.38% [−2.13, −0.65]; phase × mass, engine × size interactions.
+  3. Business/private owners in mass class 4–5 (99 reports): dollar calibration 2.27; business overall 1.27. Owner-
+     specific residual sets fix it at no CRPS gain.
+  - The predictive distribution is calibrated (flat PIT by class, coverage flat across the mean); bias, not variance;
+    no drift; stable smearing factors.
+- **Next:** `next-step` (random intercepts for aircraft type and species are the largest headroom).
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,

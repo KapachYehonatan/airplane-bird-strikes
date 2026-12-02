@@ -864,3 +864,25 @@
   (−0.52%). Remaining: business owners' dollar means 27% too high [4%, 55%], probably the operator-type spread
   difference (residual SD 1.77 business vs 2.16 airline) not captured by mass class.
 - **Decision:** the user adopted the class-specific empirical distribution as Q3's current best (2026-12-02); next `diagnose-model`.
+
+## 2026-12-02 Diagnostics (exploratory): Q3 Step 2 model (linear mean + empirical residuals by mass class)
+- **Data:** Step 2 out-of-fold predictions, 4,680 reports, same folds; holdout not used. Script
+  `results/step_runs/q3_diag_step2.py`. Mean model unchanged from Step 1, so the Step 1 bias–variance, drift and
+  influence findings still hold (bias, flat learning curve, no drift, no influential reports).
+- **Headroom (CRPS vs current 1.0850, spread = the current class residual sets):** LightGBM same information −1.38%
+  [−2.13, −0.65]; with omitted features (species, aircraft type, operator, engines, month, sky, region, warned) −2.37%
+  [−3.45, −1.32]. Out-of-fold shrunken group means of training residuals added to the mean (two-stage, a headroom
+  estimate, not a candidate): aircraft type (τ̂ 0.41) −0.78% [−1.19, −0.39], species (τ̂ 0.38) −0.59% [−0.90, −0.30],
+  named operator (τ̂ 0.31) −0.12% [−0.31, +0.06]; all three −1.37% [−1.94, −0.83].
+- **Findings (ranked by share of CRPS):**
+  1. Omitted groupings, aircraft type and species (≈ −1.4% together; operator adds nothing detectable) → random
+     intercepts for aircraft type and species (hierarchical structure).
+  2. Mean form: the same-information GBM gains −1.4%; the Step 1 diagnostics located it mainly in phase × mass
+     (in-sample R² +0.011) and engine × size (+0.003) → interaction terms.
+  3. Segment: business/private owners in mass class 4–5 (99 reports) dollar calibration 2.27 (geometric 1.17), class 2
+     1.22; operator type overall: business 1.27. Residual sets by mass class × owner fix it (business 0.995, airline
+     0.936, classes 0.92–1.06) at CRPS +0.01% [−0.09, +0.12] → small segment; revisit after the mean model changes.
+- **Not problems:** PIT flat in every mass class (decile shares 0.090–0.106); 95% coverage flat across terciles of the
+  predicted mean within class (0.930–0.962) and residual SD does not depend on the mean within class (1.59–1.63 in
+  class 1, 2.08–2.29 in 4–5); dollar calibration by era 0.87–1.08; smearing factors stable across folds (CV 2.5–5.3%),
+  though the top 1% of residuals give 17–28% of each factor (the observed top 1% hold 20–35% of class cost).
