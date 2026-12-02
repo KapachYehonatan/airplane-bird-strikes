@@ -11,13 +11,11 @@ and estimates what a damaging strike costs to repair by strike profile.
 
 ## Data
 
-| Source | Purpose | Status |
-|---|---|---|
-| [FAA Wildlife Strike Database](https://wildlife.faa.gov) | Main table of strike events | ✅ downloaded |
-| FAA ATADS airport operations | Traffic denominator: strikes per 10k operations | ✅ downloaded manually (see Setup) |
-| [OurAirports](https://ourairports.com/data/) | Airport location → migratory flyway | ✅ downloaded |
-| NOAA weather (optional) | Weather on strike days | to do |
-| Species body-mass lookup (e.g. AVONET) | Explains damage severity | to do |
+| Source | Purpose |
+|---|---|
+| [FAA Wildlife Strike Database](https://wildlife.faa.gov) | Main table of strike events |
+| FAA ATADS airport operations | Traffic denominator: strikes per 10k operations (downloaded by hand, see Setup) |
+| [OurAirports](https://ourairports.com/data/) | Airport location → migratory flyway |
 
 **Holdout:** the strike table (`STRIKE_REPORTS`, snapshot of 19 Nov 2026) has 361,264 reports × 103 columns from
 1990 to November 2026. Incident years 2024–2026 are held out for final confirmation, so all exploration and model
@@ -32,7 +30,7 @@ First look at 1990–2023:
 
 The column definitions are in `data/raw/read_me.xls`, which ships with the download.
 
-## EDA findings so far
+## EDA findings
 
 From [02_eda_reporting_bias](notebooks/02_eda_reporting_bias.ipynb) (1990–2023) and [03_eda_risk_patterns](notebooks/03_eda_risk_patterns.ipynb) (2016–2023):
 
@@ -127,19 +125,13 @@ From [09_cost_model](notebooks/09_cost_model.ipynb) (4,680 airplane strike repor
 
 ![Expected repair cost by profile](results/figures/09_profile_costs_airliners.png)
 
-## Analysis plan
-
-1. **EDA and data quality:** seasonality, time of day, altitude profile and top species, with an open look at reporting bias.
-2. **Fair airport ranking:** ✅ done, as a random-walk empirical-Bayes model of strikes per operation with a 1-year-ahead forecast (see above).
-3. **What causes damage?** ✅ done, as a logistic mixed model with species and operator effects (see above).
-4. **Cost modeling:** ✅ done (see above). A severity model of log repair cost given a reported cost (what drives the cost of a damaging strike). Expected annual loss per airport was dropped: cost reporting depends strongly on operator type (38% of business and private damaging strikes are costed vs 18% for airlines).
-5. **Dropped (2026-12-02):** the quasi-experiments (Miracle on the Hudson, COVID) and monthly forecasting. The three
-   questions above already answer the client's question.
-
 ## Deliverables
 
-- A one-page [executive summary](results/executive_summary.md) ✅
-- Tested data-cleaning functions
+- A one-page [executive summary](results/executive_summary.md), also as a self-contained
+  [HTML page](results/executive_summary.html) with its figures embedded
+- Tested data-cleaning functions ([src/cleaning.py](src/cleaning.py), [tests/](tests))
+- Every modelling step, including the models that were tried and not adopted, in
+  [results/analysis_log.md](results/analysis_log.md)
 
 ## Project structure
 
@@ -148,10 +140,11 @@ bird-strike-risk/
 ├── data/
 │   ├── raw/            # FAA strike download, ATADS export, OurAirports list (not versioned)
 │   └── processed/      # cleaned / derived data
-├── notebooks/          # numbered analysis notebooks
-├── src/                # reusable code (download, cleaning, models, plots)
-├── results/            # figures and tables
-├── tests/              # tests for cleaning, row filters and traffic loading
+├── notebooks/          # numbered notebooks: EDA (01–04, 06, 08) and models (05, 07, 09)
+├── src/                # reusable code (download, cleaning, models, scoring, plots, report rendering)
+├── results/            # figures, tables, analysis log, executive summary
+├── tests/              # tests for data handling and models
+├── CLAUDE.md           # project facts: goal, data, validation protocol, final state
 ├── requirements.txt
 └── README.md
 ```
@@ -175,7 +168,12 @@ Two inputs are downloaded by hand:
 - **ATADS traffic:** from https://aspm.faa.gov/opsnet/sys/Airport.asp, choose Standard Report, calendar Years 2016–2025, group by Airport + Date, no airport selected (= all), No Filters, MS Excel output. Save it as `data/raw/atads_airport_operations.xls`.
 - **OurAirports list:** https://davidmegginson.github.io/ourairports-data/airports.csv, saved as `data/raw/ourairports/airports.csv`.
 
-Run the notebooks with the `bird-strike-risk` kernel.
+Run the notebooks in order with the `bird-strike-risk` kernel, then build the executive summary:
+
+```bash
+.venv/Scripts/python -m src.summary_figures   # writes results/figures/summary_*.png
+.venv/Scripts/python src/render_summary.py    # writes results/executive_summary.html
+```
 
 **Cleaning** ([src/cleaning.py](src/cleaning.py)) fixes how the data is stored: types, blank strings and "unknown" codes
 become missing, duplicates and empty or redacted columns are removed, and physically impossible values are set to missing.

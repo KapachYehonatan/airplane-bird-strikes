@@ -125,15 +125,3 @@ def grouped_bootstrap(y, p_model, p_comparator, groups, n_boot=10_000, n_boot_au
             "auc": roc_auc_score(y, p_model), "auc_ci": ci(auc),
             "pr_auc": average_precision_score(y, p_model), "pr_auc_ci": ci(pr_auc),
             "calibration": y.sum() / p_model.sum(), "calibration_ci": ci(calibration)}
-
-
-def holm_adjust(p_values):
-    """Holm-adjusted p-values (family-wise error control under any dependence)."""
-    p_values = np.asarray(p_values, dtype=float)
-    order = np.argsort(p_values)
-    adjusted = np.empty_like(p_values)
-    running = 0.0
-    for rank, i in enumerate(order):
-        running = max(running, (len(p_values) - rank) * p_values[i])
-        adjusted[i] = min(1.0, running)
-    return adjusted

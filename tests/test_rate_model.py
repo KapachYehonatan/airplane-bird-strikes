@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from src.rate_model import GRID, SIGMA_EB, initial_mass, nb_logpmf, predictive_pmf, transition
-from src.scoring import holm_adjust, paired_bootstrap, poisson_deviance, poisson_pmf, score_pmf
+from src.scoring import paired_bootstrap, poisson_deviance, poisson_pmf, score_pmf
 
 
 def test_initial_mass_is_a_distribution_with_mean_one():
@@ -56,6 +56,3 @@ def test_paired_bootstrap_of_identical_scores_is_zero():
     result = paired_bootstrap(scores, scores, n_folds=1, n_boot=100)
     assert result["diff"] == 0 and result["p"] == 1.0
 
-
-def test_holm_adjust():
-    assert holm_adjust([0.01, 0.04, 0.03]).tolist() == pytest.approx([0.03, 0.06, 0.06])

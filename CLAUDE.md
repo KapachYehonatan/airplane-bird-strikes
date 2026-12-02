@@ -6,8 +6,10 @@
 - **Type:** three questions (README "Analysis plan"): airport ranking and forecasting (Q1, closed 2026-11-28), damage
   drivers (Q2, closed 2026-11-28), repair cost by strike profile (Q3, closed 2026-12-02). The project ends with Q3 (user, 2026-12-02);
   the README's quasi-experiments and monthly forecasting are dropped.
-- **Deliverable:** one-page executive summary (`results/executive_summary.md`) and tested data-cleaning functions;
-  the Streamlit dashboard was dropped by the user (2026-12-02).
+- **Deliverable:** one-page executive summary (`results/executive_summary.md`, rendered to `.html`) and tested
+  data-cleaning functions; the Streamlit dashboard was dropped by the user (2026-12-02).
+- **Status:** project closed 2026-12-02. Final cleanup the same day removed unused code and outputs; step and
+  diagnostics scripts as run (`results/step_runs/`) are in git history at commit `e6ab25e`.
 - **Goal for Q1:** see the Q1 protocol (judged from the evidence, no fixed thresholds).
 
 ## Data
@@ -215,7 +217,7 @@
   - Headroom: LightGBM is worse than the random walk; covariates, traffic change and recency add ≤ 0.14% each.
 - **Code:** consolidated 2026-11-28 in `src/rate_model.py` and `src/scoring.py` (tests pass); notebook 05 reproduces the
   logged CV numbers and gives the ranking (`results/tables/05_airport_ranking.csv`). Random walk vs naive: −15.8%
-  [−17.7, −13.7]. Step scripts as run are archived in `results/step_runs/`.
+  [−17.7, −13.7]. Step scripts as run: git history (commit `e6ab25e`).
 - **Tried, not adopted:** Step 2, discounted EB (older years weighted λ^(T−t)): CRPS −1.20% [−3.10, +0.64],
   p = 0.197. Better point forecasts (deviance −8.3%) but intervals too wide (coverage 0.967), because a shared ψ
   absorbs the drift. The airport-level change is mostly in carcass-found reports (reporting effort).
@@ -238,7 +240,8 @@
   +0.3% worse). Left: airport heterogeneity (≈ 0.7% in-sample; reporting practice; untestable in airport-grouped CV),
   small interactions that don't transfer out of fold, a uniform 2–3% under-forecast (recalibration worth 0.03%).
   Species and operator effects are exploratory (identification and reporting are selected by damage).
-- **Code:** step and diagnostics scripts as run in `results/step_runs/` (`q2_*`).
+- **Code:** `src/damage_model.py`; notebook 07 reproduces the CV numbers and the 2026 confirmation (section 5).
+  Step scripts as run: git history (commit `e6ab25e`).
 - **Model search:** stopped 2026-11-28 (nothing left to improve meaningfully; see log).
 - **Next question:** Q3, cost modelling (protocol approved 2026-12-02).
 
@@ -262,7 +265,7 @@
   (τ̂ 0.40) and species (τ̂ 0.42, "Unknown bird" sizes as levels), exact Gaussian REML; predictive distribution
   $\hat\mu_i$ + class-specific (mass 1, 2, 3, 4–5) empirical inner-fold OOF residuals; dollar mean by smearing within
   class. CRPS 1.0571, −0.42% [−0.80, −0.04] vs A; R² 0.274; Gini 0.730, top-10% capture 0.523; dollar calibration 1.017
-  (by class 0.96–1.20); 95% coverage 0.952. Script `results/step_runs/q3_step5_interaction.py`.
+  (by class 0.96–1.20); 95% coverage 0.952. Code `src/cost_model.py`.
 - **Flexible benchmark:** tuned CatBoost with every pre-strike feature: CRPS −0.85% [−1.61, −0.20] vs A, −0.44% vs I,
   R² 0.280, Gini 0.730; restricted to A's information −0.12% vs I. (log: 2026-12-02 Q3 Step 3, diagnostics of I)
 - **Previous bests:** Step 3 A (mixed model without the interaction) CRPS 1.0615, Gini 0.714; Step 2 (linear +
@@ -280,20 +283,21 @@
 - **Tried, not adopted:** Step 4, spread model by phase and mass class on A: CRPS −0.04% [−0.14, +0.07], phase dollar
   calibration still 0.80–1.89, by class worse (log: Q3 Step 4). Step 6, the same spread with class shapes on I: CRPS
   −0.07% [−0.13, −0.01], overall dollar calibration 1.12, ground 1.33 (log: Q3 Step 6).
-- **Deliverables:** executive summary `results/executive_summary.md` (2026-12-02); dashboard dropped by the user.
+- **Deliverables:** executive summary `results/executive_summary.md` and `.html` (2026-12-02); dashboard dropped by
+  the user.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
   never into the global Python.
-- **Run order:** `src/download_data.py` → `src/cleaning.py` → `src/load_traffic.py`; then the notebooks.
+- **Run order:** `src/download_data.py` → `src/cleaning.py` → `src/load_traffic.py`; then the notebooks; then
+  `python -m src.summary_figures` and `python src/render_summary.py` for the executive summary.
   `python -m pytest` must pass.
 - **Helpers:** `src/cost_model.py::add_cost_model_columns, fit_mixed, cross_validate, score_predictive`;
   `src/filters.py::drop_holdout` right after loading data, and `filter_rows` for every other row
   filter; `src/plots.py::set_plot_style, save_figure, label_line_ends`; `src/airport_year.py::build_airport_year`;
-  `src/rate_model.py::forecast_scores, airport_rates`; `src/scoring.py::score_pmf, paired_bootstrap, holm_adjust`; `src/damage_data.py::build_damage_table` (Q2 table; drops 2026);
+  `src/rate_model.py::forecast_scores, airport_rates`; `src/scoring.py::score_pmf, paired_bootstrap, grouped_bootstrap`; `src/damage_data.py::build_damage_table` (Q2 table; drops 2026);
   `src/cost_data.py::build_cost_table` (Q3 table, 1990–2023 by default).
 - **Pitfalls:**
-  - On Windows, scripts that use multiprocessing (e.g. PyMC sampling) need an `if __name__ == "__main__":` guard.
   - Store operations as int64; compute rates before multiplying by totals.
   - Rows keep `raw_row_id` for tracing back to the raw data.
   - To run notebooks headless, set `JUPYTER_PATH=.venv/share/jupyter`: nbconvert resolves from the user

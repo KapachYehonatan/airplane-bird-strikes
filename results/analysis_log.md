@@ -1,5 +1,8 @@
 # Analysis log
 
+> Scripts cited below under `results/step_runs/` were removed in the final cleanup (2026-12-02) and are kept in git
+> history at commit `e6ab25e`. The adopted results are reproduced by `src/` and the notebooks.
+
 ## 2026-11-27 Q1 restarted
 - **Why:** the user found the first Q1 attempt (airport ranking and forecast, 2026-11-22 to 2026-11-23) hard to
   follow; the model choices were not clear. Its code, notebook 04, results and full log are archived in git commit
@@ -1275,3 +1278,12 @@
 - **Caveat:** 2024–25 strike counts and damage were used by Q1 and Q2 (not their costs); 2026 is the only never-analysed
   year. The holdout is now used and no longer clean.
 - **Decision:** Q3 closed with model I (auto-run under the user's "Both", 2026-12-02); no model change after the holdout.
+
+## 2026-12-02 Final cleanup
+- **Removed:** `results/step_runs/` (47 step and diagnostics scripts and outputs as run; git history, commit `e6ab25e`),
+  `src/scoring.py::holm_adjust` and its test (no final notebook uses it), unused requirements (lightgbm, catboost,
+  plotly, streamlit), README rows for unused data sources and the superseded analysis plan.
+- **Moved:** the Q2 one-time confirmation (`q2_step5_confirm.py`) into notebook 07 section 5. Rerun reproduces the
+  logged numbers exactly (log loss 0.1462, AUC 0.826, calibration 0.990, BH q: size and number struck < 0.001, mass
+  0.010, height 0.021, phase 0.24, month 0.39, time of day 0.92; species r 0.56); `07_confirmation_2026_effects.csv`
+  unchanged.
