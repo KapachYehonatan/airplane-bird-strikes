@@ -1209,3 +1209,35 @@
   owners, so cost per damaging strike and per strike are probably upper-leaning in level; the ranking between profiles
   is the more robust output. Damage rates are per reported and inspected strike (carcass-found reports have no damage
   level).
+
+## 2026-12-02 Q3 consolidation
+- Final model I consolidated in `src/cost_model.py` (`add_cost_model_columns`, `assign_folds`, `fit_mixed`,
+  `predict_mixed`, `inner_residuals`, `score_predictive`, `cross_validate`, `crps_empirical`, `cost_capture`,
+  bootstrap helpers) with `tests/test_cost_model.py` (40 tests pass). It reproduces the Step 5 out-of-fold scores
+  exactly: identical folds, per-report CRPS and expected cost (max difference 0); CRPS 1.0571, dollar calibration
+  1.017, Gini 0.730, top-10% 0.523, 95% coverage 0.952. The era level of 2016 onward is now named "2016+" (holdout
+  years share it; values unchanged).
+
+## 2026-12-02 Q3 holdout confirmation: plan (written before any holdout cost is looked at)
+- **Data:** costed airplane reports January 2024 – August 2026 (`build_cost_table(years=(2024, 2026))`, 2026 months
+  1–8): 321 reports (2024: 141, 2025: 123, 2026: 57), 242 airport groups; 96% of aircraft types and species seen in
+  training. Covariate counts only were checked: unknown animal size is 12% of holdout reports (3% in training).
+- **Frozen model:** I fitted once on all 4,680 reports 1990–2023; residual sets per mass class = the 1990–2023 5-fold
+  out-of-fold residuals of I (the analogue of the inner-fold sets used in CV); expected cost by smearing within class;
+  era of holdout reports = 2016+. No-skill: Gaussian with the 1990–2023 mean and SD of log cost. A (Step 3) fitted the
+  same way as a secondary comparator.
+- **Primary:** CRPS skill of I vs no-skill on the holdout (relative difference of mean CRPS), paired bootstrap over
+  airport groups (B = 10,000, seed 42), 95% percentile CI; judged against the CV skill (−16.0%) without a threshold.
+- **Secondary (descriptive), overall and separately for 2024–25 and Jan–Aug 2026:** RMSE, R², median absolute log
+  error, mean log residual; dollar calibration Σ predicted / Σ observed with group-bootstrap CI and with the range
+  simulated under the frozen model (2,000 draws; tail noise), overall and by mass class; Gini and top-10% / 20% cost
+  capture; 50 / 80 / 95% coverage. I vs A CRPS (paired bootstrap), to see whether the interaction holds out of time.
+- **Check (pre-specified):** the same metrics without unknown-size reports (they are left out of the profile output).
+- **Confirmatory effects:** the frozen fixed-effect specification without era (one level in the holdout) refitted on
+  the 321 reports with the same random intercepts (REML); all-zero design columns dropped if any. Joint Wald test per
+  factor (mass, engine, size, number struck, phase, height, time of day, operator type, phase × mass), model-based SEs,
+  Benjamini–Hochberg q < 0.05 across the 9 factors; and the share of levels (with ≥ 10 holdout reports) whose
+  estimate has the same sign as in the 1990–2023 fit. Low power: about 320 reports for about 40 coefficients, so a
+  non-significant factor is not evidence of non-replication.
+- **Caveat to report:** 2024–25 strike counts and damage were used by Q1 and Q2 (not costs); costs of 2024–26 have never
+  been modelled; 2026 costs may be entered with a lag.
