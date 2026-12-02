@@ -263,7 +263,10 @@
   2. Phase × mass interaction in the mean (1.1% of OOF residual variance, p < 1e−6); CatBoost's flexibility gain −0.54%.
   3. Business/private owners in mass class 4–5 (99 reports): dollar 2.26, geometric 1.17; business overall 1.33.
   - No drift; airport, month ≈ 0; small train–OOF gap.
-- **Next:** `next-step` (spread model by phase and mass class is the top candidate).
+- **Tried, not adopted:** Step 4, spread (scale) model by phase and mass class: CRPS −0.04% [−0.14, +0.07]; phase
+  dollar calibration still 0.80–1.89, by mass class worse (1.22–1.39). The phase error sits in the mean: A's log
+  residuals by phase × class cell reach ±0.3 in class 4–5, which holds 73% of cost. (log: 2026-12-02 Q3 Step 4)
+- **Next:** Step 5, phase group × mass class interaction in A's mean.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
