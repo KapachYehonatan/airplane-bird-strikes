@@ -257,9 +257,13 @@
 - **Flexible benchmark:** tuned CatBoost with every pre-strike feature: CRPS −0.85% [−1.61, −0.20] vs A, R² 0.280, Gini
   0.730; restricted to A's information −0.5% vs A. (log: 2026-12-02 Q3 Step 3)
 - **Previous bests:** Step 2 (linear + empirical residuals by class) CRPS 1.0850; Step 1 (linear, Gaussian) 1.091.
-- **Known weaknesses:** to be updated by the diagnostics of A. From Step 3: business owners' dollar calibration 1.33
-  (CatBoost 1.17).
-- **Next:** diagnose the mixed model.
+- **Known weaknesses** (log: 2026-12-02 Diagnostics, Q3 mixed model):
+  1. Dollar calibration by phase: approach 1.56, climb 0.76, en route 2.09 (log scale exact): the spread differs by
+     phase, the residual sets only by mass class; by mass class 1.13 / 1.13 / 1.16 / 0.94.
+  2. Phase × mass interaction in the mean (1.1% of OOF residual variance, p < 1e−6); CatBoost's flexibility gain −0.54%.
+  3. Business/private owners in mass class 4–5 (99 reports): dollar 2.26, geometric 1.17; business overall 1.33.
+  - No drift; airport, month ≈ 0; small train–OOF gap.
+- **Next:** `next-step` (spread model by phase and mass class is the top candidate).
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,

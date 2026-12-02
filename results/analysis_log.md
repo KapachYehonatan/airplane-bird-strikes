@@ -980,3 +980,26 @@
   better than the mixed model by a small, significant margin (−0.85%), mostly from flexibility on the same information,
   not from new features. The R² ceiling with pre-strike information stays near 0.28.
 - **Decision:** the user adopted the mixed model (A) as Q3's current best (2026-12-02); CatBoost is recorded as the flexible benchmark (−0.85% CRPS vs A). Next: diagnose A.
+
+## 2026-12-02 Diagnostics (exploratory): Q3 mixed model (Step 3 A)
+- **Data:** Step 3 out-of-fold predictions of A, 4,680 reports, same folds; holdout not used. Script
+  `results/step_runs/q3_diag_mixed.py`.
+- **Headroom:** CatBoost with every pre-strike feature −0.85% CRPS vs A; with A's information only −0.54% (flexibility,
+  i.e. interactions). Bias vs variance: in-fold train RMSE 1.83–1.86 vs OOF 1.86–1.96 (small gap; random effects
+  partly fit noise); 97.4% of test reports have an aircraft type seen in training (OOF RMSE 1.91 vs 2.19 unseen).
+- **Findings (ranked by relevance to the Q3 goal, expected cost by profile):**
+  1. **Dollar calibration by flight phase is off, though the log-scale mean is right:** approach/descent 1.56,
+     climb/departure 0.76, en route/local 2.09, ground 0.92, unknown 1.21; geometric calibration 0.99–1.01 in every
+     phase. The spread differs by phase (Step 1 residual SD: climb 2.04, ground 2.09, approach 1.88, en route 1.57),
+     and the residual sets vary by mass class only. Phase is a profile dimension, so expected costs by phase would be
+     wrong by up to ×2 → spread (scale) model by phase and mass class (location-scale), not a mean change. Also by
+     mass class A is 1.13 / 1.13 / 1.16 / 0.94 (Step 2: 1.03–1.08 / 0.93) and unknown animal size 3.08 (139 reports).
+  2. Phase × mass interaction in the mean: explains 1.1% of OOF residual variance (F p < 1e−6); engine × size,
+     operator × mass and size × mass explain nothing (p 0.21–0.98) → interaction term; consistent with CatBoost's
+     −0.54% flexibility gain.
+  3. Business/private owners in mass class 4–5 (99 reports): dollar calibration 2.26, geometric 1.17 (mean too high);
+     overall business 1.33 → small segment; the operator × mass interaction is not significant overall (p = 0.98).
+- **Not problems:** residual trend +0.008 per decade; airport, month 0% of residual variance; named operator 1.4%,
+  engine model 0.7%, FAA region 0.4%; dollar calibration by era 0.89–1.11, by engine 0.99–1.26; 95% coverage 0.932–0.968
+  in every segment checked; top 1% of reports hold 4.5% of CRPS; random effects: 73 aircraft types and 33 species with
+  ≥ 20 reports cover 76% and 82% of reports.
