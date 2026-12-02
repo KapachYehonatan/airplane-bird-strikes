@@ -1,0 +1,60 @@
+I: OOF CRPS 1.0571; headroom: CatBoost (all features) vs I -0.44%, CatBoost with A's information -0.12%
+
+== Residual distribution by phase and phase x class: SD, skew, smearing factor mean(exp(r))
+           phase class   n   sd  skew  smear_cell  smear_class  ratio_class_over_cell  smear_cell_trim1
+approach/descent     1 386 1.46 -0.85        2.28         2.80                   1.23              2.03
+approach/descent     2 347 1.77 -0.47        3.60         4.05                   1.12              3.06
+approach/descent     3 367 1.77 -0.70        3.45         4.02                   1.16              2.69
+approach/descent   4-5 688 2.09 -0.36        5.98         7.38                   1.23              4.84
+ climb/departure     1 211 1.55 -0.25        3.24         2.80                   0.86              2.22
+ climb/departure     2 185 1.90 -0.25        5.30         4.05                   0.76              3.52
+ climb/departure     3 274 1.89 -0.49        3.91         4.02                   1.03              3.29
+ climb/departure   4-5 408 2.21 -0.12        8.55         7.38                   0.86              6.25
+  en route/local     1 256 1.55 -0.12        3.22         2.80                   0.87              2.37
+  en route/local     2  81 1.68 -0.57        2.73         4.05                   1.48              2.49
+          ground     1 239 1.70 -0.64        2.77         2.80                   1.01              2.56
+          ground     2 225 1.99 -0.54        4.08         4.05                   0.99              3.50
+          ground     3 258 2.07 -0.42        5.54         4.02                   0.73              4.01
+          ground   4-5 307 2.31 -0.21        8.87         7.38                   0.83              6.75
+         unknown     3  66 1.57 -1.15        2.30         4.02                   1.75              2.02
+         unknown   4-5 302 2.09 -0.08        7.72         7.38                   0.96              5.11
+                     n    sd   q90   q99
+phase_group                             
+approach/descent  1788  1.84  2.08  4.02
+climb/departure   1078  1.96  2.42  4.57
+en route/local     376  1.59  1.86  3.11
+ground            1029  2.05  2.47  4.32
+unknown            409  1.97  2.18  4.79
+Class SD: {'1': 1.55, '2': 1.84, '3': 1.87, '4-5': 2.15}
+
+== Dollar calibration by phase: dependence on the largest costs
+approach/descent: cal 1.29; top 5 reports hold 19% of observed cost; cal without top 5 1.58; median ratio within phase 4.06
+climb/departure: cal 0.90; top 5 reports hold 26% of observed cost; cal without top 5 1.19; median ratio within phase 4.28
+en route/local: cal 1.76; top 5 reports hold 18% of observed cost; cal without top 5 2.03; median ratio within phase 2.87
+ground: cal 0.99; top 5 reports hold 21% of observed cost; cal without top 5 1.24; median ratio within phase 3.90
+unknown: cal 1.13; top 5 reports hold 36% of observed cost; cal without top 5 1.74; median ratio within phase 4.77
+
+== PIT-style check: share of observed log cost above the predicted 90% / 99% quantile, by phase
+approach/descent: above q90 0.083, above q99 0.008
+climb/departure: above q90 0.106, above q99 0.013
+en route/local: above q90 0.088, above q99 0.013
+ground: above q90 0.139, above q99 0.010
+unknown: above q90 0.076, above q99 0.015
+
+== Residual structure of I: remaining interactions (share of OOF residual variance, adjusted)
+  C(phase_group) * C(size_level): +0.0006, F p = 0.291
+  C(phase_group) * C(engine): -0.0010, F p = 0.805
+  C(size_level) * C(mass_class): -0.0006, F p = 0.647
+  C(height_band) * C(mass_class): -0.0017, F p = 0.873
+  C(operator_type) * C(mass_class): -0.0022, F p = 0.994
+  C(struck) * C(mass_class): -0.0011, F p = 0.88
+  C(era) * C(mass_class): -0.0014, F p = 0.904
+  C(phase_group) * C(operator_type): -0.0013, F p = 0.853
+Squared residuals (log) on phase + class (scale structure): 
+  adj R2 +0.0121, F p = 2.6e-11
+Variance components of OOF residuals:
+                 groups  reports  var_between  share_of_resid_var
+airport         1160.0   3895.0        0.000               0.000
+named operator   224.0   2102.0        0.046               0.013
+month             12.0   4680.0        0.002               0.001
+Residual trend per decade +0.006

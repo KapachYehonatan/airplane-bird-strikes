@@ -1081,3 +1081,90 @@
 - **Decision:** adopted (auto-run, 2026-12-02): the CRPS gain is significant, the profile metrics improve, the fixed
   failure is the one diagnosed, and 12 interpretable terms add no overfitting. I is kept as planned rather than
   I_sparse (reported only; same scores). Next: diagnose I's dollar error by phase.
+
+## 2026-12-02 Diagnostics (exploratory): Q3 interaction model (Step 5 I)
+- **Data:** Step 5 out-of-fold predictions of I, 4,680 reports, same folds; holdout not used. Script
+  `results/step_runs/q3_diag_interaction.py`, output `q3_diag_interaction_out.txt`.
+- **Headroom:** CatBoost with A's information is only −0.12% CRPS vs I (was −0.54% vs A): the interaction took up nearly
+  all the flexibility gain on this information; CatBoost with every pre-strike feature −0.44% vs I (extra features).
+- **Findings (ranked by relevance to expected cost by profile):**
+  1. **The spread differs by phase within mass class, and it alone explains the dollar error by phase.** OOF residual
+     SD by phase: en route 1.59, approach 1.84, climb 1.96, unknown 1.97, ground 2.05; log r² on phase + class adj. R²
+     0.012 (p = 3e−11). The class-level smearing factor over the factor of each cell's own residuals is 1.12–1.23 in
+     every approach cell (matching approach dollar 1.29), 0.76–0.86 in climb classes 1, 2, 4–5 (climb 0.90), 0.73–0.83
+     in ground classes 3, 4–5, 1.48 in en route | 2 (en route 1.76). Share above the predicted 90% quantile: ground
+     0.139, climb 0.106, approach 0.083. With the mean now right in every cell (Step 5), this is a scale problem →
+     phase-specific scale within the class residual sets (location-scale), which failed in Step 4 only while the mean
+     was biased.
+  2. Business 1.35 / private 1.23 dollar calibration: operator × mass and phase × operator explain nothing (p 0.99, 0.85)
+     → nothing to add in the mean.
+- **Not problems:** no remaining mean interaction (phase × size, phase × engine, size × mass, height × mass, struck ×
+  mass, era × mass: adj. R² ≤ 0.0006, p ≥ 0.29); airport 0%, month 0.1%, named operator 1.3% of residual variance;
+  trend +0.006 per decade; dollar calibration by phase is not driven by single reports (top 5 hold 18–36% of each
+  phase's cost; removing them moves every ratio up, not toward 1).
+
+## 2026-12-02 Q3 Step 6: Phase-specific scale on the interaction model (location-scale)
+- **Question:** with the mean now right in every phase × class cell, does a phase-specific spread fix I's dollar
+  calibration by phase (approach 1.29, en route 1.76)?
+- **Motivation:** diagnostics of I (finding 1): residual SD by phase 1.59–2.05; log r² on phase + class p = 3e−11; the
+  cell smearing factors match the phase dollar pattern. Step 4 tried this while the mean was biased.
+- **Plan (auto-run):** mean = I unchanged. Candidate L: Gamma GLM (log link) of squared inner-OOF residuals on phase
+  group + mass class, inside each outer fold; predictive distribution $\hat\mu_i + \hat\sigma_i z$ with $z$ the
+  standardised residuals of the report's own mass class (keeps I's class shapes). Comparator I. Primary CRPS, paired
+  group bootstrap (B = 10,000); decision jointly with dollar calibration by phase and mass class. Checks: (1) cells and
+  operator type; (2) Step 4's pooled-shape form on I's mean (L_pooled), reported only; (3) 50/80/95% coverage and share
+  above the predicted 90% quantile by phase. Same folds, holdout not used. Script `results/step_runs/q3_step6_scale.py`.
+- **Deviations:** none (I's rescoring reproduces Step 5 exactly, asserted).
+- **Result:**
+  - CRPS: L 1.0564 vs I 1.0571, −0.07% [−0.13, −0.01], p = 0.035. L_pooled −0.07% [−0.16, +0.02], p = 0.13.
+  - Overall dollar calibration 1.017 → 1.117 [0.951, 1.306]; Gini 0.730 → 0.731; coverage 0.506 / 0.801 / 0.949.
+  - By phase, I → L: approach 1.29 → 1.13; climb 0.90 → 0.99; en route 1.76 → 1.60 [1.31, 1.99]; ground 0.99 → 1.33
+    [1.06, 1.68]; unknown 1.13 → 0.94. By mass class 1.11 / 1.20 / 1.16 / 0.96 → 1.17 / 1.35 / 1.16 / 1.08.
+  - SD multipliers (full fit): approach 0.88, climb 0.93, en route 0.89, unknown 0.87 vs ground; class 1 0.72, 2 0.84,
+    3 0.85 vs 4–5.
+- **Pre-specified checks:** (1) ground cells rise to 1.17–1.44, approach cells fall to 1.06–1.46; business 1.35 → 1.44,
+  airline 0.92 → 1.02. (2) L_pooled: same phase pattern, class 3 worse (1.31). (3) Coverage by phase evens out (50%:
+  0.484–0.519; ground's share above the 90% quantile 0.135 → 0.117).
+- **Answer:** the phase-specific spread improves interval coverage by phase but not the dollar means: it moves the
+  over-prediction from approach to ground, worsens overall (1.12) and mass-class calibration, and the CRPS gain is
+  negligible (0.07%).
+- **Decision:** not adopted (auto-run, 2026-12-02); I stays the current best. Before another attempt at phase dollar
+  calibration, check whether the deviations exceed tail sampling noise (next entry).
+
+## 2026-12-02 Diagnostics (exploratory): Is I's segment dollar miscalibration more than tail sampling noise?
+- **Data:** Step 5 OOF predictions of I (4,680 reports); holdout not used. Script
+  `results/step_runs/q3_diag_dollar_noise.py`.
+- **Method:** simulate 2,000 data sets from I itself (log cost = OOF mean + a residual drawn from the report's mass class
+  OOF residuals), and per segment the distribution of Σ predicted mean / Σ simulated cost; compare the observed ratio
+  (two-sided simulation p; BH across the 29 phase, class, operator and phase × class segments, family fixed in the
+  script before running). The simulation ignores estimation error in the mean, so its intervals are lower bounds.
+- **Findings:**
+  1. **Even a correct model shows large segment deviations in dollars:** 95% simulation ranges are 0.81–1.24 for
+     approach (1,788 reports), 0.56–1.54 for en route (376), 0.72–1.40 for climb, 0.81–1.18 for mass class 1, and about
+     0.5–2.0 for cells under 100 reports. The medians are above 1 (1.01–1.10), because a sample of a few hundred costs
+     usually misses the rare largest events.
+  2. **No segment deviation of I survives correction:** approach 1.29 (p = 0.032), en route 1.76 (0.017), business 1.35
+     (0.024), approach | 1 (0.038) and approach | 2 (0.023) are nominal only; BH q < 0.05: none of 29. Mass classes
+     p 0.37–0.69. Predicted deciles: lowest 0.76 (p = 0.016), others p ≥ 0.09.
+  3. **Unknown animal size** (139 reports, outside the family): 3.15 vs a simulation range 0.51–2.17, p = 0.001: real
+     over-prediction for strikes whose animal size is unknown.
+- **Correction to earlier interpretation:** the airport-group bootstrap CIs of segment dollar calibration used since
+  Step 2 resample only the observed costs and can understate uncertainty in small segments (en route: bootstrap
+  [1.44, 2.19] vs simulation range 0.56–1.54 around 1; for approach the widths are similar). The phase dollar
+  deviations that motivated Steps 4 and 6 (A's diagnostics, finding 1) were therefore partly tail noise. Step 5's
+  adoption rests on CRPS and the log-scale bias (Wald p = 3e−10) and is unaffected.
+- **Implication:** with these data, dollar calibration of segments of a few hundred reports cannot be checked more
+  precisely than about ±25–50%; further changes aimed at phase dollar calibration cannot be validated in CV.
+
+## 2026-12-02 Q3 next step: stop the model search (auto-run)
+- **Evidence:** current best I: CRPS 1.0571 (no-skill 1.258, −16.0%; linear 1.091; A 1.0615), R² 0.274, Gini 0.730,
+  top-10% capture 0.523, dollar calibration 1.017 overall and 0.96–1.20 by mass class (all within simulated noise),
+  95% coverage 0.952. Headroom: CatBoost on the same information −0.12%, with every pre-strike feature −0.44%. No
+  remaining mean interaction (p ≥ 0.29). Spread models (Steps 4, 6): ≤ 0.07% and no better dollar calibration. Remaining
+  segment dollar deviations are not significant against tail noise (BH), except unknown animal size.
+- **Decision:** stop. The Q3 goal criteria that CV can check are met (dollar calibration overall, by mass class and
+  by decile within noise; cost capture Gini 0.73); the remaining headroom (≤ 0.44% CRPS) would need uninterpretable
+  features or flexibility. Final model: I (Step 5). Known limits for the profile output: unknown-size profiles are
+  over-predicted (×3, flag or exclude); phase- and operator-level dollar figures carry ±30–50% uncertainty from the tail.
+- **Next:** consolidate I into `src/` and a notebook (reproduce CRPS 1.0571), then the one-time holdout confirmation
+  (Jan 2024 – Aug 2026, 2026 separately), then expected cost by profile with CIs.

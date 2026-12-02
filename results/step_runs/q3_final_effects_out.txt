@@ -1,0 +1,65 @@
+tau aircraft 0.395, tau species 0.422, sigma 1.865, converged True
+                                                            multiplier     ci_low    ci_high
+Intercept                                                    31141.722  21992.442  44097.279
+C(mass, Treatment('4'))[T.1]                                     0.323      0.183      0.571
+C(mass, Treatment('4'))[T.2]                                     0.591      0.371      0.943
+C(mass, Treatment('4'))[T.3]                                     0.425      0.288      0.629
+C(mass, Treatment('4'))[T.5]                                     2.268      1.212      4.246
+C(engine, Treatment('jet'))[T.piston]                            0.151      0.103      0.221
+C(engine, Treatment('jet'))[T.turboprop]                         0.451      0.334      0.610
+C(size_level, Treatment('Small'))[T.Large]                       3.079      2.316      4.093
+C(size_level, Treatment('Small'))[T.Medium]                      1.764      1.339      2.324
+C(size_level, Treatment('Small'))[T.Unknown]                     1.210      0.506      2.889
+C(struck, Treatment('1'))[T.11+]                                 4.185      2.772      6.317
+C(struck, Treatment('1'))[T.2-10]                                1.930      1.663      2.240
+C(height_band, Treatment('0-100'))[T.1001-3000]                  1.580      1.279      1.951
+C(height_band, Treatment('0-100'))[T.101-500]                    1.508      1.205      1.887
+C(height_band, Treatment('0-100'))[T.3001-10000]                 1.661      1.281      2.153
+C(height_band, Treatment('0-100'))[T.501-1000]                   1.563      1.228      1.990
+C(height_band, Treatment('0-100'))[T.>10000]                     1.762      0.989      3.136
+C(height_band, Treatment('0-100'))[T.airborne unknown]           1.507      1.148      1.979
+C(tod_level, Treatment('Day'))[T.Dawn]                           1.101      0.808      1.499
+C(tod_level, Treatment('Day'))[T.Dusk]                           1.082      0.826      1.418
+C(tod_level, Treatment('Day'))[T.Night]                          0.953      0.824      1.103
+C(tod_level, Treatment('Day'))[T.Unknown]                        1.024      0.796      1.318
+C(operator_type, Treatment('airline/other'))[T.business]         1.380      1.125      1.692
+C(operator_type, Treatment('airline/other'))[T.government]       1.151      0.775      1.709
+C(operator_type, Treatment('airline/other'))[T.private]          1.637      1.220      2.196
+C(era, Treatment('1990-99'))[T.2000-09]                          1.058      0.897      1.247
+C(era, Treatment('1990-99'))[T.2010-15]                          0.970      0.804      1.171
+C(era, Treatment('1990-99'))[T.2016-23]                          0.991      0.815      1.206
+
+Phase multiplier vs ground within mass class:
+           phase class   n  multiplier_vs_ground  ci_low  ci_high
+approach/descent     1 386                 0.687   0.479    0.986
+approach/descent     2 347                 0.604   0.421    0.867
+approach/descent     3 367                 0.874   0.623    1.227
+approach/descent   4-5 688                 0.289   0.214    0.391
+ climb/departure     1 211                 0.773   0.521    1.146
+ climb/departure     2 185                 0.580   0.390    0.863
+ climb/departure     3 274                 1.186   0.839    1.676
+ climb/departure   4-5 408                 0.911   0.665    1.248
+  en route/local     1 256                 0.834   0.556    1.251
+  en route/local     2  81                 0.571   0.336    0.972
+  en route/local     3  25                 0.497   0.222    1.111
+  en route/local   4-5  14                 0.264   0.092    0.757
+         unknown     1  10                 0.564   0.164    1.940
+         unknown     2  31                 0.502   0.237    1.067
+         unknown     3  66                 1.125   0.644    1.967
+         unknown   4-5 302                 0.481   0.334    0.693
+
+OOF residual SD by class: {'1': 1.55, '2': 1.84, '3': 1.87, '4-5': 2.15}
+Smearing factor mean(exp(r)) by class: {'1': 2.8, '2': 4.05, '3': 4.02, '4-5': 7.38}
+Median predicted expected cost by class ($): {'1': 14700.0, '2': 71000.0, '3': 128900.0, '4-5': 256700.0} | observed mean cost by class ($): {'1': 18200.0, '2': 117300.0, '3': 159400.0, '4-5': 439300.0}
+Species effects, top / bottom (multiplier, reports):
+                       multiplier  reports
+Unknown bird - small         0.48      268
+Unknown bird - medium        0.55      784
+Herring gull                 0.56       44
+European starling            0.63       45
+Unknown bird - large         0.63      312
+Great blue heron             1.22       33
+Northern shoveler            1.28       21
+Gadwall                      1.50       20
+Mule deer                    1.91       21
+White-tailed deer            2.13      346

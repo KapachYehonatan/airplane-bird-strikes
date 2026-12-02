@@ -248,26 +248,31 @@
   4,680 costed airplane reports 1990–2023, log cost ≈ Gaussian (SD 2.24), residual SD grows with aircraft size.
 - **Baseline:** no-skill (training-fold mean and SD of log cost): CRPS 1.258 [1.230, 1.286], RMSE 2.239.
   (log: 2026-12-02 Q3 Step 1)
-- **Current best:** mixed model with phase × mass interaction (Step 5 I, adopted 2026-12-02): the Step 1 fixed effects
+- **Final model (model search stopped 2026-12-02):** mixed model with phase × mass interaction (Step 5 I): the Step 1 fixed effects
   (mass class, engine type, animal size, number struck, phase group, Q2 nested height band, time of day, operator type,
   era) + 12 phase group × mass class (1, 2, 3, 4–5) interaction terms + crossed random intercepts for aircraft type
   (τ̂ 0.40) and species (τ̂ 0.42, "Unknown bird" sizes as levels), exact Gaussian REML; predictive distribution
   $\hat\mu_i$ + class-specific (mass 1, 2, 3, 4–5) empirical inner-fold OOF residuals; dollar mean by smearing within
   class. CRPS 1.0571, −0.42% [−0.80, −0.04] vs A; R² 0.274; Gini 0.730, top-10% capture 0.523; dollar calibration 1.017
   (by class 0.96–1.20); 95% coverage 0.952. Script `results/step_runs/q3_step5_interaction.py`.
-- **Flexible benchmark:** tuned CatBoost with every pre-strike feature: CRPS −0.85% [−1.61, −0.20] vs A, R² 0.280, Gini
-  0.730; restricted to A's information −0.5% vs A. (log: 2026-12-02 Q3 Step 3)
+- **Flexible benchmark:** tuned CatBoost with every pre-strike feature: CRPS −0.85% [−1.61, −0.20] vs A, −0.44% vs I,
+  R² 0.280, Gini 0.730; restricted to A's information −0.12% vs I. (log: 2026-12-02 Q3 Step 3, diagnostics of I)
 - **Previous bests:** Step 3 A (mixed model without the interaction) CRPS 1.0615, Gini 0.714; Step 2 (linear +
   empirical residuals by class) CRPS 1.0850; Step 1 (linear, Gaussian) 1.091.
-- **Known weaknesses** (log: 2026-12-02 Q3 Step 5; diagnostics of I pending):
-  1. Dollar calibration by phase: approach 1.29 [1.04, 1.60], en route 1.76 [1.44, 2.19], climb 0.90, ground 0.99,
-     while the log mean is right in every phase × class cell: the residual right tail differs by phase.
-  2. Business owners 1.35, private 1.23 (operator × mass not significant in A's diagnostics).
-  - No drift; airport, month ≈ 0; small train–OOF gap.
-- **Tried, not adopted:** Step 4, spread (scale) model by phase and mass class: CRPS −0.04% [−0.14, +0.07]; phase
-  dollar calibration still 0.80–1.89, by mass class worse (1.22–1.39). The phase error sits in the mean: A's log
-  residuals by phase × class cell reach ±0.3 in class 4–5, which holds 73% of cost. (log: 2026-12-02 Q3 Step 4)
-- **Next:** diagnose I's dollar error by phase.
+- **Known weaknesses** (log: 2026-12-02 Diagnostics of I; dollar noise diagnostics):
+  1. Segment dollar calibration can't be checked closer than about ±25–50% for a few hundred reports (simulated under
+     the model: approach 0.81–1.24, en route 0.56–1.54); airport-group bootstrap CIs of dollar calibration can be too
+     narrow in small segments. Approach 1.29, en route 1.76, business 1.35 are nominal only (p 0.017–0.032; BH: none
+     of 29 segments).
+  2. Unknown animal size (139 reports): dollar calibration 3.15 (simulated range 0.51–2.17, p = 0.001): flag or exclude
+     unknown-size profiles in the output.
+  3. Headroom ≤ 0.44% CRPS (CatBoost with extra features); no remaining mean interaction (p ≥ 0.29); no drift;
+     airport, month ≈ 0.
+- **Tried, not adopted:** Step 4, spread model by phase and mass class on A: CRPS −0.04% [−0.14, +0.07], phase dollar
+  calibration still 0.80–1.89, by class worse (log: Q3 Step 4). Step 6, the same spread with class shapes on I: CRPS
+  −0.07% [−0.13, −0.01], overall dollar calibration 1.12, ground 1.33 (log: Q3 Step 6).
+- **Next:** consolidate I into `src/` and a notebook (reproduce CRPS 1.0571), then the one-time holdout confirmation
+  (Jan 2024 – Aug 2026, 2026 reported separately), then expected cost by profile with CIs.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
