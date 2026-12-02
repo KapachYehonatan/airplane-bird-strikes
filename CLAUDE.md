@@ -248,25 +248,26 @@
   4,680 costed airplane reports 1990–2023, log cost ≈ Gaussian (SD 2.24), residual SD grows with aircraft size.
 - **Baseline:** no-skill (training-fold mean and SD of log cost): CRPS 1.258 [1.230, 1.286], RMSE 2.239.
   (log: 2026-12-02 Q3 Step 1)
-- **Current best:** mixed model (Step 3 A, adopted 2026-12-02): the Step 1 fixed effects (mass class, engine type,
-  animal size, number struck, phase group, Q2 nested height band, time of day, operator type, era) + crossed random
-  intercepts for aircraft type (τ̂ 0.40) and species (τ̂ 0.41, "Unknown bird" sizes as levels), exact Gaussian REML;
-  predictive distribution $\hat\mu_i$ + class-specific (mass 1, 2, 3, 4–5) empirical inner-fold OOF residuals; dollar
-  mean by smearing within class. CRPS 1.0615, −2.17% [−2.80, −1.54] vs Step 2; R² 0.267; Gini 0.714; dollar calibration
-  0.994 (by class 0.94–1.16, CIs cover 1); 95% coverage 0.951. Script `results/step_runs/q3_step3_models.py`.
+- **Current best:** mixed model with phase × mass interaction (Step 5 I, adopted 2026-12-02): the Step 1 fixed effects
+  (mass class, engine type, animal size, number struck, phase group, Q2 nested height band, time of day, operator type,
+  era) + 12 phase group × mass class (1, 2, 3, 4–5) interaction terms + crossed random intercepts for aircraft type
+  (τ̂ 0.40) and species (τ̂ 0.42, "Unknown bird" sizes as levels), exact Gaussian REML; predictive distribution
+  $\hat\mu_i$ + class-specific (mass 1, 2, 3, 4–5) empirical inner-fold OOF residuals; dollar mean by smearing within
+  class. CRPS 1.0571, −0.42% [−0.80, −0.04] vs A; R² 0.274; Gini 0.730, top-10% capture 0.523; dollar calibration 1.017
+  (by class 0.96–1.20); 95% coverage 0.952. Script `results/step_runs/q3_step5_interaction.py`.
 - **Flexible benchmark:** tuned CatBoost with every pre-strike feature: CRPS −0.85% [−1.61, −0.20] vs A, R² 0.280, Gini
   0.730; restricted to A's information −0.5% vs A. (log: 2026-12-02 Q3 Step 3)
-- **Previous bests:** Step 2 (linear + empirical residuals by class) CRPS 1.0850; Step 1 (linear, Gaussian) 1.091.
-- **Known weaknesses** (log: 2026-12-02 Diagnostics, Q3 mixed model):
-  1. Dollar calibration by phase: approach 1.56, climb 0.76, en route 2.09 (log scale exact): the spread differs by
-     phase, the residual sets only by mass class; by mass class 1.13 / 1.13 / 1.16 / 0.94.
-  2. Phase × mass interaction in the mean (1.1% of OOF residual variance, p < 1e−6); CatBoost's flexibility gain −0.54%.
-  3. Business/private owners in mass class 4–5 (99 reports): dollar 2.26, geometric 1.17; business overall 1.33.
+- **Previous bests:** Step 3 A (mixed model without the interaction) CRPS 1.0615, Gini 0.714; Step 2 (linear +
+  empirical residuals by class) CRPS 1.0850; Step 1 (linear, Gaussian) 1.091.
+- **Known weaknesses** (log: 2026-12-02 Q3 Step 5; diagnostics of I pending):
+  1. Dollar calibration by phase: approach 1.29 [1.04, 1.60], en route 1.76 [1.44, 2.19], climb 0.90, ground 0.99,
+     while the log mean is right in every phase × class cell: the residual right tail differs by phase.
+  2. Business owners 1.35, private 1.23 (operator × mass not significant in A's diagnostics).
   - No drift; airport, month ≈ 0; small train–OOF gap.
 - **Tried, not adopted:** Step 4, spread (scale) model by phase and mass class: CRPS −0.04% [−0.14, +0.07]; phase
   dollar calibration still 0.80–1.89, by mass class worse (1.22–1.39). The phase error sits in the mean: A's log
   residuals by phase × class cell reach ±0.3 in class 4–5, which holds 73% of cost. (log: 2026-12-02 Q3 Step 4)
-- **Next:** Step 5, phase group × mass class interaction in A's mean.
+- **Next:** diagnose I's dollar error by phase.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,

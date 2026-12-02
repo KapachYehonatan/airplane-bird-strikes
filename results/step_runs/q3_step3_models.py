@@ -33,7 +33,7 @@ GRID = [{"depth": d, "l2_leaf_reg": l2} for d in (4, 6, 8) for l2 in (3, 10)]
 
 # ---------- Candidate A: crossed random intercepts, exact Gaussian REML ----------
 
-def fit_mixed(train):
+def fit_mixed(train, formula=FORMULA):
     """REML fit of the fixed-effect formula plus random intercepts for aircraft type and species.
 
     Args:
@@ -42,7 +42,7 @@ def fit_mixed(train):
     Returns:
         Dict with design info, beta, random effects per level, variance parameters and Var(beta).
     """
-    y_mat, X = patsy.dmatrices(FORMULA, train)
+    y_mat, X = patsy.dmatrices(formula, train)
     y, X_arr = np.asarray(y_mat).ravel(), np.asarray(X)
     levels = {col: pd.Index(train[col].unique()) for col in RE_COLS}
     Z = np.hstack([(train[col].values[:, None] == levels[col].values[None, :]).astype(float) for col in RE_COLS])

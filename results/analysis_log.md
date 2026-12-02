@@ -1039,3 +1039,45 @@
   and worsens it by mass class (1.22–1.39) and by operator type; CRPS is unchanged. The phase problem is not mainly
   spread: it sits in the mean, as a phase × mass interaction concentrated in the large aircraft that carry most cost.
 - **Decision:** not adopted; A stays the current best (user, 2026-12-02). Next: phase × mass class interaction in A's mean (Step 5).
+
+## 2026-12-02 Q3 Step 5: Phase group × mass class interaction in the mixed model's mean
+- **Question:** does letting the flight-phase effect on log cost differ by mass class fix A's dollar calibration by
+  phase and improve CRPS?
+- **Motivation:** A's diagnostics (finding 2: phase × mass explains 1.1% of OOF residual variance, p < 1e−6; CatBoost
+  flexibility gain 0.54 points) and Step 4 (the spread model did not fix phase calibration; A's mean log residual by
+  cell reaches −0.28 in approach | 4–5 and +0.34 in climb | 4–5).
+- **Plan:** run under the user's instruction to proceed step to step on their own judgement (2026-12-02); plan as
+  drafted in chat. Candidate I = A's fixed effects + 12 phase × class interaction dummies (reference ground and class
+  4–5), same crossed random intercepts (REML), same class-specific inner-OOF residual sets and smearing. Comparator A
+  (Step 3 OOF rows). Primary: CRPS, paired bootstrap over airport groups (B = 10,000, seed 42), one candidate (no Holm).
+  Decision jointly on CRPS and dollar calibration by phase and mass class (2,000 draws). Checks: (1) phase × class cells
+  and operator type; (2) I_sparse without the en route | 3 (n 25) and unknown | 1 (n 10) terms, reported only;
+  (3) train vs OOF RMSE. 4,680 reports 1990–2023, same folds; holdout not used. Interaction multipliers from the full
+  fit with model-based REML SEs (as for A's effects in Step 3; the airport variance component of A's residuals is ≈ 0,
+  so airport clustering adds little). Script `results/step_runs/q3_step5_interaction.py`, output `q3_step5_out.txt`;
+  `fit_mixed` got a `formula` argument (default unchanged).
+- **Deviations:** none.
+- **Result:**
+  - CRPS: I 1.0571 vs A 1.0615, −0.42% [−0.80, −0.04], p = 0.034. I_sparse −0.48% [−0.86, −0.10], p = 0.014.
+  - R² 0.267 → 0.274; Gini 0.714 → 0.730 [0.682, 0.775]; top 10% capture 0.479 → 0.523; overall dollar calibration
+    0.994 → 1.017; 95% coverage 0.951 → 0.952.
+  - Dollar calibration by phase, A → I: approach 1.56 → 1.29 [1.04, 1.60]; climb 0.76 → 0.90 [0.67, 1.20]; en route
+    2.09 → 1.76 [1.44, 2.19]; ground 0.92 → 0.99; unknown 1.21 → 1.13. By mass class: 1.11 / 1.20 / 1.16 / 0.96
+    (A 1.13 / 1.13 / 1.16 / 0.94). By predicted decile 0.76–1.33 (A 0.80–1.28).
+  - Joint Wald test of the 12 terms (full fit): χ² 70.1, p = 3e−10. Phase multipliers vs ground in class 4–5: approach
+    0.29, climb 0.91, en route 0.26; the interaction multipliers for approach in classes 1–3 are 2.1–3.0 (CIs exclude
+    1), so approach strikes are cheap relative to ground strikes for large aircraft only.
+- **Pre-specified checks:**
+  1. Mean log residual is ≈ 0 (|·| ≤ 0.02) in every cell with n ≥ 50 (A: up to ±0.38). Dollar calibration by cell
+     improves where the log mean was off (approach | 4–5 1.83 → 1.25, climb | 1 1.26 → 0.96, ground | 3 1.40 → 1.09)
+     but rises where A's errors had offset the smearing (approach | 1 1.17 → 1.36, | 2 1.33 → 1.66, unknown | 3 1.32 →
+     1.68). Operator type unchanged (business 1.35, private 1.23, airline 0.92).
+  2. I_sparse: −0.48%, same calibration and Gini; the two sparse terms change nothing.
+  3. Train vs OOF RMSE gap: A 0.002–0.135, I 0.017–0.143; I's OOF RMSE is lower in every fold (no added overfitting).
+- **Answer:** the interaction is real and improves the model modestly but significantly (CRPS −0.4%, Gini +0.016,
+  top-10% capture +4 points) and removes the log-scale bias in every phase × class cell. Dollar calibration by phase
+  improves but stays above 1 for approach (1.29) and en route (1.76) although the log mean there is now right, so the
+  remaining dollar error is in the residual distribution (its right tail) by phase, not in the mean.
+- **Decision:** adopted (auto-run, 2026-12-02): the CRPS gain is significant, the profile metrics improve, the fixed
+  failure is the one diagnosed, and 12 interpretable terms add no overfitting. I is kept as planned rather than
+  I_sparse (reported only; same scores). Next: diagnose I's dollar error by phase.

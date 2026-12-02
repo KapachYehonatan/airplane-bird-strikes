@@ -1,0 +1,81 @@
+fold 0 done
+fold 1 done
+fold 2 done
+fold 3 done
+fold 4 done
+
+== Primary: CRPS vs A (paired bootstrap over airport groups, B = 10,000)
+I: CRPS 1.0571 vs A 1.0615; diff -0.0045 [-0.0085, -0.0004], -0.42% [-0.80%, -0.04%], p = 0.0338
+I_sparse: CRPS 1.0564 vs A 1.0615; diff -0.0051 [-0.0092, -0.0011], -0.48% [-0.86%, -0.10%], p = 0.0140 (check 2, reported only)
+
+== Overall (CIs from 2,000 draws; Gini from 500)
+A: RMSE 1.9161, R2 0.2671; dollar calibration 0.994 [0.850, 1.166]; Gini 0.714 [0.666, 0.760], top 10% 0.479, top 20% 0.658; 95% coverage 0.951
+I: RMSE 1.9066, R2 0.2743; dollar calibration 1.017 [0.868, 1.194]; Gini 0.730 [0.682, 0.775], top 10% 0.523, top 20% 0.668; 95% coverage 0.952
+I_sparse: RMSE 1.9055, R2 0.2751; dollar calibration 1.017 [0.868, 1.194]; Gini 0.730 [0.682, 0.775], top 10% 0.517, top 20% 0.668; 95% coverage 0.952
+
+== Decision: dollar calibration by phase, by mass class, by predicted decile
+                     n             $cal_A  cov95_A             $cal_I  cov95_I
+segment                                                                       
+approach/descent  1788  1.56 [1.25, 1.92]    0.961  1.29 [1.04, 1.60]    0.960
+climb/departure   1078  0.76 [0.58, 1.02]    0.942  0.90 [0.67, 1.20]    0.944
+en route/local     376  2.09 [1.67, 2.66]    0.957  1.76 [1.44, 2.19]    0.960
+ground            1029  0.92 [0.73, 1.17]    0.935  0.99 [0.79, 1.25]    0.935
+unknown            409  1.21 [0.83, 1.84]    0.968  1.13 [0.77, 1.71]    0.968
+            n             $cal_A  cov95_A             $cal_I  cov95_I
+segment                                                              
+1        1102  1.13 [0.98, 1.29]    0.956  1.11 [0.97, 1.28]    0.954
+2         869  1.13 [0.80, 1.54]    0.951  1.20 [0.86, 1.65]    0.953
+3         990  1.16 [0.98, 1.39]    0.946  1.16 [0.98, 1.38]    0.948
+4-5      1719  0.94 [0.76, 1.15]    0.951  0.96 [0.78, 1.19]    0.952
+A by predicted decile: [0.8, 1.02, 1.28, 1.18, 0.8, 1.04, 1.19, 1.21, 1.07, 0.89]
+I by predicted decile: [0.76, 1.2, 1.04, 1.17, 0.87, 1.07, 0.91, 1.3, 1.33, 0.9]
+
+== Check 1: phase x class cells (n >= 50), operator type; geometric calibration by cell
+                          n             $cal_A  cov95_A             $cal_I  cov95_I  mean_log_resid_A  mean_log_resid_I
+segment                                                                                                                
+approach/descent | 1    386  1.17 [0.97, 1.43]    0.972  1.36 [1.13, 1.66]    0.966              0.14              0.00
+approach/descent | 2    347  1.33 [1.04, 1.72]    0.945  1.66 [1.30, 2.14]    0.945              0.19              0.00
+approach/descent | 3    367  0.98 [0.73, 1.34]    0.956  1.24 [0.92, 1.70]    0.967              0.22              0.00
+approach/descent | 4-5  688  1.83 [1.37, 2.50]    0.965  1.25 [0.94, 1.71]    0.961             -0.28              0.02
+climb/departure | 1     211  1.26 [0.94, 1.71]    0.957  0.96 [0.72, 1.31]    0.953             -0.27              0.01
+climb/departure | 2     185  1.24 [0.81, 2.09]    0.946  0.89 [0.57, 1.50]    0.957             -0.38             -0.01
+climb/departure | 3     274  1.08 [0.87, 1.38]    0.938  1.09 [0.88, 1.40]    0.938             -0.02             -0.02
+climb/departure | 4-5   408  0.69 [0.49, 1.00]    0.934  0.87 [0.62, 1.26]    0.939              0.34              0.02
+en route/local | 1      256  1.15 [0.88, 1.53]    0.945  1.29 [0.98, 1.71]    0.949              0.10             -0.01
+en route/local | 2       81  1.76 [1.28, 2.59]    0.988  1.66 [1.20, 2.46]    0.988             -0.09             -0.01
+ground | 1              239  1.05 [0.85, 1.35]    0.937  0.97 [0.78, 1.26]    0.941             -0.07              0.02
+ground | 2              225  0.98 [0.59, 1.71]    0.947  1.12 [0.68, 1.97]    0.947              0.09              0.00
+ground | 3              258  1.40 [0.91, 2.20]    0.934  1.09 [0.71, 1.71]    0.922             -0.30             -0.00
+ground | 4-5            307  0.77 [0.57, 1.07]    0.925  0.92 [0.68, 1.28]    0.932              0.27              0.01
+unknown | 3              66  1.32 [1.01, 1.86]    0.970  1.68 [1.28, 2.37]    0.985              0.21             -0.01
+unknown | 4-5           302  1.19 [0.79, 1.88]    0.967  1.08 [0.72, 1.71]    0.967             -0.01             -0.00
+                  n             $cal_A  cov95_A             $cal_I  cov95_I
+segment                                                                    
+airline/other  2115  0.90 [0.74, 1.10]    0.946  0.92 [0.75, 1.12]    0.950
+business       2008  1.33 [1.09, 1.61]    0.958  1.35 [1.12, 1.64]    0.955
+government      118  1.00 [0.63, 1.82]    0.932  1.05 [0.65, 1.94]    0.924
+private         439  1.20 [0.77, 1.91]    0.948  1.23 [0.78, 1.98]    0.952
+
+== Check 3: in-fold train RMSE (A, I) vs OOF RMSE
+fold 0: A train 1.861 / OOF 1.863; I train 1.845 / OOF 1.862; I converged True
+fold 1: A train 1.844 / OOF 1.924; I train 1.831 / OOF 1.909; I converged True
+fold 2: A train 1.836 / OOF 1.896; I train 1.820 / OOF 1.886; I converged True
+fold 3: A train 1.828 / OOF 1.963; I train 1.812 / OOF 1.955; I converged True
+fold 4: A train 1.836 / OOF 1.938; I train 1.823 / OOF 1.922; I converged True
+
+== Interaction multipliers, full 1990-2023 fit (exploratory; model-based REML SEs)
+                      n  multiplier  ci_low  ci_high
+approach/descent|1  386       2.379   1.550    3.653
+approach/descent|2  347       2.090   1.362    3.207
+approach/descent|3  367       3.027   2.020    4.536
+climb/departure|1   211       0.849   0.527    1.365
+climb/departure|2   185       0.637   0.394    1.030
+climb/departure|3   274       1.302   0.844    2.011
+en route/local|1    256       3.153   1.048    9.482
+en route/local|2     81       2.160   0.684    6.820
+en route/local|3     25       1.877   0.512    6.889
+unknown|1            10       1.172   0.335    4.095
+unknown|2            31       1.044   0.475    2.294
+unknown|3            66       2.338   1.275    4.287
+Joint Wald test of the 12 terms: chi2 70.1, p = 3e-10; tau aircraft 0.395, species 0.422, sigma 1.865
+Phase main effects (= effect in class 4-5): {'approach/descent': 0.289, 'climb/departure': 0.911, 'en route/local': 0.264, 'unknown': 0.481}
