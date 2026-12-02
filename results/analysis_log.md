@@ -935,3 +935,48 @@
 - **Agreed next step (user, 2026-12-02):** Step 3, one round with two candidates against the current model (Holm): a
   mixed model with random intercepts for aircraft type and species, and a tuned CatBoost with every pre-strike feature.
   Struck-part flags and damage level stay excluded (consequences of the strike, not a profile the airport can act on).
+
+## 2026-12-02 Q3 Step 3: Mixed model (A) and tuned CatBoost (B) vs the current model
+- **Question:** Does a mixed model with random intercepts for aircraft type and species (A), or a tuned CatBoost with
+  every pre-strike feature (B), predict the distribution of log repair cost better than the current model?
+- **Motivation:** Step 2 diagnostics (two-stage aircraft type + species −1.37% CRPS; LightGBM with omitted features
+  −2.37%); the user's question whether a non-linear model breaks the R² ≈ 0.27 ceiling.
+- **Plan (as approved):** A = current fixed effects + crossed random intercepts (aircraft type 329, species 265 labels
+  incl. "Unknown bird" sizes), exact Gaussian REML (own implementation; recovered simulated τ 0.48 / 0.32 vs 0.5 / 0.3).
+  B = CatBoost (RMSE loss) on the current factors plus species, aircraft type, engine model (`ema`+`emo`), named
+  operator, engines, month, sky, precipitation, FAA region, warned; tuned per outer fold by inner 3-fold GroupKFold over
+  depth {4, 6, 8} × l2 {3, 10}, lr 0.05, early stopping. Both use class-specific empirical distributions of inner-fold
+  OOF residuals. Paired bootstrap over airport groups (B = 10,000), Holm across A and B. Checks: current model with
+  inner-OOF residuals; calibration and capture by operator type; B restricted to A's information. CatBoost 1.2.10
+  installed into `.venv` (requirements updated, with LightGBM). Script and full output:
+  `results/step_runs/q3_step3_models.py`, `q3_step3_output.txt` (run time 57 min).
+- **Deviations:** none.
+- **Result (out-of-fold, 4,680 reports):**
+
+| Model | CRPS | vs current [95% CI] | R² | RMSE | MAE | Gini | Top 10% share | Dollar cal. | 95% cov. |
+|---|---|---|---|---|---|---|---|---|---|
+| Current (Step 2) | 1.0850 | — | 0.237 | 1.955 | 1.518 | 0.697 [0.643, 0.745] | 0.508 | 0.973 | 0.947 |
+| A: mixed model | 1.0615 | −2.17% [−2.80, −1.54], Holm p < 0.001 | 0.267 | 1.916 | 1.487 | 0.714 [0.666, 0.758] | 0.479 | 0.994 | 0.951 |
+| B: CatBoost | 1.0524 | −3.00% [−3.80, −2.22], Holm p < 0.001 | 0.280 | 1.900 | 1.475 | 0.730 [0.683, 0.772] | 0.516 | 0.976 | 0.948 |
+
+  - B − A (descriptive): −0.0091 [−0.0161, −0.0020], −0.85%. Gini vs current: A +0.018 [+0.001, +0.033], B +0.033
+    [+0.017, +0.052].
+  - Dollar calibration by mass class 1 / 2 / 3 / 4–5: current 1.03 / 1.12 / 1.08 / 0.93; A 1.13 [0.98, 1.29] / 1.13 /
+    1.16 [0.98, 1.39] / 0.94; B 1.05 / 1.05 / 1.09 / 0.94 (all CIs cover 1). By predicted decile: current 0.69–1.31,
+    A 0.80–1.28, B 0.84–1.35.
+  - A variance components (full fit): τ̂ aircraft type 0.403, τ̂ species 0.405, σ̂ 1.877 (folds: 0.37–0.43,
+    0.38–0.46). Fixed effects close to Step 1 (piston 0.149, large animal 3.03, 11+ animals 4.22, mass 5 2.48); era
+    0.96–1.05. Species: white-tailed deer ×2.00 (346 reports), mule deer ×1.75, gulls ×0.65 (245), unidentified small
+    / medium birds ×0.48 / ×0.55. Aircraft: BA-31 Jetstream ×2.73 (31), B-737-700 ×0.62 (82).
+  - B's tuned configs vary by fold (depth 4–8, 318–633 iterations): flat tuning surface.
+- **Pre-specified checks:**
+  1. Current model rescored with inner-OOF residual sets: +0.01% [−0.01, +0.03]; the residual source does not drive
+     the comparison.
+  2. By operator type, dollar calibration: current business 1.27 / private 1.21 / airline 0.88; A 1.33 / 1.20 / 0.90;
+     B 1.17 / 1.00 / 0.92. Gini within type rises for both (airline 0.58 → 0.61 A, 0.63 B).
+  3. B restricted to A's information: −2.70% [−3.41, −1.99] vs current, so of B's −3.00%, about 0.5 points come from
+     flexibility (vs A's −2.17%) and 0.3 points from the extra features (engine model, month, weather, region, operator).
+- **Answer:** both candidates beat the current model clearly (A −2.2%, B −3.0% CRPS; R² 0.267 and 0.280); CatBoost is
+  better than the mixed model by a small, significant margin (−0.85%), mostly from flexibility on the same information,
+  not from new features. The R² ceiling with pre-strike information stays near 0.28.
+- **Decision:** the user adopted the mixed model (A) as Q3's current best (2026-12-02); CatBoost is recorded as the flexible benchmark (−0.85% CRPS vs A). Next: diagnose A.

@@ -248,24 +248,18 @@
   4,680 costed airplane reports 1990–2023, log cost ≈ Gaussian (SD 2.24), residual SD grows with aircraft size.
 - **Baseline:** no-skill (training-fold mean and SD of log cost): CRPS 1.258 [1.230, 1.286], RMSE 2.239.
   (log: 2026-12-02 Q3 Step 1)
-- **Current best:** Step 1 linear mean model + empirical residual distribution by mass class (Step 2, adopted
-  2026-12-02). Mean: OLS on log cost with mass class, engine type (jet / piston / turboprop), animal size, number struck,
-  phase group, Q2 nested height band, time of day, operator type, era. Predictive distribution of a report in class c
-  (1, 2, 3, 4–5): $\hat\mu_i$ + the in-fold training residuals of class c scaled by $1/\sqrt{1-h}$; dollar mean
-  $\exp(\hat\mu_i) \cdot$ mean $\exp(r)$ within class (smearing). CRPS 1.085, −0.52% [−0.71, −0.33] vs Step 1;
-  out-of-fold R² 0.238; dollar calibration 0.973 overall, 0.93–1.12 by class (all CIs cover 1); coverage 50/80/95%
-  0.497 / 0.799 / 0.947. Scripts `results/step_runs/q3_step1_baselines.py`, `q3_step2_empirical.py`.
-- **Previous best:** Step 1 linear model, Gaussian constant variance: CRPS 1.091 [1.065, 1.116], −13.3% vs no-skill;
-  dollar calibration 2.38 (mass class 1) to 0.75 (class 4). (log: 2026-12-02 Q3 Step 1)
-- **Known weaknesses** (log: 2026-12-02 Diagnostics, Q3 Step 2 model):
-  1. Omitted groupings: OOF shrunken group means for aircraft type (−0.78%) and species (−0.59%) together −1.37%
-     [−1.94, −0.83] CRPS; named operator −0.12% (n.s.).
-  2. Mean form: same-information LightGBM −1.38% [−2.13, −0.65]; phase × mass, engine × size interactions.
-  3. Business/private owners in mass class 4–5 (99 reports): dollar calibration 2.27; business overall 1.27. Owner-
-     specific residual sets fix it at no CRPS gain.
-  - The predictive distribution is calibrated (flat PIT by class, coverage flat across the mean); bias, not variance;
-    no drift; stable smearing factors.
-- **Next:** `next-step` (random intercepts for aircraft type and species are the largest headroom).
+- **Current best:** mixed model (Step 3 A, adopted 2026-12-02): the Step 1 fixed effects (mass class, engine type,
+  animal size, number struck, phase group, Q2 nested height band, time of day, operator type, era) + crossed random
+  intercepts for aircraft type (τ̂ 0.40) and species (τ̂ 0.41, "Unknown bird" sizes as levels), exact Gaussian REML;
+  predictive distribution $\hat\mu_i$ + class-specific (mass 1, 2, 3, 4–5) empirical inner-fold OOF residuals; dollar
+  mean by smearing within class. CRPS 1.0615, −2.17% [−2.80, −1.54] vs Step 2; R² 0.267; Gini 0.714; dollar calibration
+  0.994 (by class 0.94–1.16, CIs cover 1); 95% coverage 0.951. Script `results/step_runs/q3_step3_models.py`.
+- **Flexible benchmark:** tuned CatBoost with every pre-strike feature: CRPS −0.85% [−1.61, −0.20] vs A, R² 0.280, Gini
+  0.730; restricted to A's information −0.5% vs A. (log: 2026-12-02 Q3 Step 3)
+- **Previous bests:** Step 2 (linear + empirical residuals by class) CRPS 1.0850; Step 1 (linear, Gaussian) 1.091.
+- **Known weaknesses:** to be updated by the diagnostics of A. From Step 3: business owners' dollar calibration 1.33
+  (CatBoost 1.17).
+- **Next:** diagnose the mixed model.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
