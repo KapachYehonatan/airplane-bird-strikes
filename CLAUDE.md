@@ -240,19 +240,21 @@
   4,680 costed airplane reports 1990–2023, log cost ≈ Gaussian (SD 2.24), residual SD grows with aircraft size.
 - **Baseline:** no-skill (training-fold mean and SD of log cost): CRPS 1.258 [1.230, 1.286], RMSE 2.239.
   (log: 2026-12-02 Q3 Step 1)
-- **Current best:** linear model on log cost, constant variance (Step 1, adopted 2026-12-02): mass class, engine type
-  (jet / piston / turboprop), animal size, number struck, phase group, Q2 nested height band, time of day, operator
-  type, era; predictive $N(x^	op\hateta, \hat\sigma^2(1 + h))$. CRPS 1.091 [1.065, 1.116], −13.3% [−14.7, −11.9] vs
-  no-skill; out-of-fold R² 0.238; coverage 0.939; dollar calibration 1.032 overall but 2.375 (mass class 1) to 0.746
-  (class 4). Script `results/step_runs/q3_step1_baselines.py`.
-- **Known weaknesses** (log: 2026-12-02 Diagnostics, Q3 linear model):
+- **Current best:** Step 1 linear mean model + empirical residual distribution by mass class (Step 2, adopted
+  2026-12-02). Mean: OLS on log cost with mass class, engine type (jet / piston / turboprop), animal size, number struck,
+  phase group, Q2 nested height band, time of day, operator type, era. Predictive distribution of a report in class c
+  (1, 2, 3, 4–5): $\hat\mu_i$ + the in-fold training residuals of class c scaled by $1/\sqrt{1-h}$; dollar mean
+  $\exp(\hat\mu_i) \cdot$ mean $\exp(r)$ within class (smearing). CRPS 1.085, −0.52% [−0.71, −0.33] vs Step 1;
+  out-of-fold R² 0.238; dollar calibration 0.973 overall, 0.93–1.12 by class (all CIs cover 1); coverage 50/80/95%
+  0.497 / 0.799 / 0.947. Scripts `results/step_runs/q3_step1_baselines.py`, `q3_step2_empirical.py`.
+- **Previous best:** Step 1 linear model, Gaussian constant variance: CRPS 1.091 [1.065, 1.116], −13.3% vs no-skill;
+  dollar calibration 2.38 (mass class 1) to 0.75 (class 4). (log: 2026-12-02 Q3 Step 1)
+- **Known weaknesses** (from the Step 1 diagnostics; mean model unchanged):
   1. Omitted groupings: aircraft type 4.6%, species 3.8%, named operator 3.2% of residual variance (airport 0).
   2. Phase × mass interaction (in-sample R² +0.011); same-information LightGBM −1.3% CRPS, with omitted features −2.2%.
-  3. Dollar scale: calibration by mass class 2.38 / 1.57 / 1.79 / 0.75 (classes 1–4) though log-scale calibration is
-     exact; residual SD 1.61–2.20 by class and a lighter-than-Gaussian upper tail. Worth ≤ 0.6% of log CRPS, so judged
-     on dollar calibration.
+  3. Business owners' dollar means 27% too high [4%, 55%] after Step 2 (log: Q3 Step 2).
   - Bias, not variance (learning curve flat); no drift over time; no influential reports.
-- **Next:** `next-step` (choose among the three weaknesses).
+- **Next:** diagnose the Step 2 model.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,

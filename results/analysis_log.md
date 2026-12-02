@@ -822,3 +822,45 @@
   variance model clearly. It rewards it, but by ≤ 0.6%, while the same change moves dollar means by ×1.3–2.4 per class.
   A variance or distribution step therefore has to be argued mainly from dollar calibration by mass class (a
   pre-specified secondary metric), with CRPS as the check that the log-scale fit is not worse.
+
+## 2026-12-02 Q3 Step 2: Empirical residual distribution by aircraft mass class
+- **Question:** Does replacing the constant Gaussian residual with the in-fold empirical residual distribution of the
+  report's mass class correct dollar-scale calibration by class without worsening CRPS?
+- **Motivation:** Q3 diagnostics 2026-12-02, finding 3 (dollar calibration by class 2.38 / 1.57 / 1.79 / 0.75 with exact
+  log-scale calibration; residual SD 1.61–2.20; lighter-than-Gaussian upper tail).
+- **Plan (as approved):** same mean model and folds as Step 1. Predictive distribution of report i in class c (mass 1, 2,
+  3, 4–5) = μ̂_i + the training fold's class-c OLS residuals scaled by 1/√(1 − h). Dollar mean by smearing within class;
+  intervals from class residual quantiles; exact empirical CRPS. Paired bootstrap over airport groups of the CRPS
+  difference (B = 10,000, seed 42); dollar calibration and coverage overall and by class with CIs from the first 2,000
+  draws (per-class CIs not multiplicity-adjusted; judged as a pattern). Checks: calibration by predicted decile and
+  operator type; engine-type classes as a reported-only sensitivity; 50% and 80% coverage by class.
+  Script: `results/step_runs/q3_step2_empirical.py`.
+- **Deviations:** none. The out-of-fold means equal Step 1's exactly.
+- **Result (out-of-fold, 4,680 reports):**
+  - **CRPS:** 1.0907 (Gaussian) → 1.0850; difference −0.0057 [−0.0077, −0.0036], −0.52% [−0.71, −0.33], p < 0.0002.
+  - **Overall:** dollar calibration 1.032 [0.877, 1.224] → 0.973 [0.830, 1.143]; coverage 50/80/95% 0.535 / 0.810 /
+    0.939 → 0.497 / 0.799 / 0.947.
+
+| Mass class | n | Dollar calibration, Gaussian | Dollar calibration, empirical | 95% coverage G → E | 50% coverage G → E |
+|---|---|---|---|---|---|
+| 1 | 1,102 | 2.375 [2.039, 2.757] | 1.027 [0.882, 1.191] | 0.975 → 0.946 | 0.601 → 0.494 |
+| 2 | 869 | 1.572 [1.102, 2.142] | 1.121 [0.783, 1.530] | 0.947 → 0.945 | 0.537 → 0.489 |
+| 3 | 990 | 1.791 [1.511, 2.144] | 1.083 [0.914, 1.298] | 0.954 → 0.943 | 0.530 → 0.502 |
+| 4–5 | 1,719 | 0.765 [0.623, 0.946] | 0.929 [0.755, 1.147] | 0.903 → 0.950 | 0.494 → 0.499 |
+
+  - Smearing factor per class (fold mean) vs Gaussian exp(σ²/2): 2.93 vs 3.65 (class 1), 4.84 vs 6.03 (2), 4.08 vs 6.01
+    (3), 8.23 vs 11.02 (4–5): the Gaussian overstates every class's dollar mean by 25–34% at equal σ (light upper tail).
+- **Pre-specified checks:**
+  1. By predicted decile, dollar calibration 0.74–1.29 (Gaussian 0.86–1.91); decile 6 1.289 [1.019, 1.704], others'
+     CIs cover 1; 95% coverage 0.938–0.955 in every decile (Gaussian 0.900–0.974). By operator type: business 1.270
+     [1.043, 1.548] (Gaussian 1.834), private 1.206 [0.769, 1.965] (2.233), airline/other 0.884 [0.727, 1.084]
+     (0.781), government 1.024; coverage 0.932–0.954.
+  2. Engine-type classes instead (reported only): CRPS −0.40%, overall dollar calibration 0.953, but by mass class
+     1.199 / 1.377 / 1.708 [1.441, 2.043] / 0.732 [0.595, 0.904] — mass classes fix the mass pattern and also the
+     engine pattern (piston 1.044), not the other way round.
+  3. 50% / 80% coverage by class 0.489–0.502 / 0.797–0.801 (Gaussian 0.494–0.601 / 0.754–0.890).
+- **Answer:** yes. The class-specific empirical distribution removes the dollar miscalibration by mass class (all four
+  CIs now cover 1; was 0.77–2.38), brings 50/80/95% coverage to nominal in every class, and improves CRPS slightly
+  (−0.52%). Remaining: business owners' dollar means 27% too high [4%, 55%], probably the operator-type spread
+  difference (residual SD 1.77 business vs 2.16 airline) not captured by mass class.
+- **Decision:** the user adopted the class-specific empirical distribution as Q3's current best (2026-12-02); next `diagnose-model`.
