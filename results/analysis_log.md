@@ -1185,3 +1185,27 @@
   influence the rest of the model.
 - **Decision:** keep them in training; leave unknown-size profiles out of the expected-cost-by-profile output, because
   they are not actionable and their dollar mean is over-predicted (user, 2026-12-02).
+
+## 2026-12-02 Q3: Preview of the client output, expected repair cost by profile (exploratory)
+- **Question (user):** what predicted cost can be given to a client from the final model?
+- **Data:** final model I fitted on all 4,680 costed reports 1990–2023; damage rates from the Q2 table, airplane strikes
+  2016–2023 with known damage (descriptive); holdout not used. Script `results/step_runs/q3_profile_preview.py`.
+- **Method:** profile = animal size (small / medium / large) × phase (4 known groups) × mass class. Expected repair cost
+  of a profile = mean model-expected cost ($\exp(\hat\mu_i)$ × class smearing factor, era set to 2016–23) over the
+  profile's costed reports; 95% percentile CIs from an airport-group bootstrap with refit (B = 200); single-strike
+  10/50/90% quantiles from the predictive mixture; expected cost per strike = expected cost × the profile's damage rate.
+- **Results (2026 dollars):**
+  - Expected repair cost of a damaging strike, mass class 4–5: large bird in climb $1.26M [1.06, 2.19], on ground
+    $0.91M [0.66, 1.56], in approach $0.38M [0.30, 0.66]; medium bird in climb $0.66M, approach $0.19M; small bird in
+    climb $0.41M, approach $0.13M. Class 1 (light aircraft): $6k–38k.
+  - Single strikes are unpredictable: large bird, climb, class 4–5 has median $150k and 80% range $8k–2.4M.
+  - Expected cost per strike (× damage rate): large bird, climb, class 4–5 $650k (damage rate 0.52); small bird,
+    approach, class 4–5 $2.5k (0.020).
+  - Summed over 2016–23 strikes: large birds are 8% of strikes and 56% of expected repair cost, small birds 76% and
+    16%; large bird climb on class 4–5 aircraft alone is 0.8% of strikes and 23% of cost.
+  - CIs are right-skewed (point estimate in the lower part of the interval); profiles with fewer than about 30 costed
+    reports (most en route cells) have intervals spanning ×3–10.
+- **Caveat:** costs are reported for 24.6% of damaging strikes, more often for expensive ones and for business/private
+  owners, so cost per damaging strike and per strike are probably upper-leaning in level; the ranking between profiles
+  is the more robust output. Damage rates are per reported and inspected strike (carcass-found reports have no damage
+  level).
