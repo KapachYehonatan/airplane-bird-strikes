@@ -1168,3 +1168,20 @@
   over-predicted (×3, flag or exclude); phase- and operator-level dollar figures carry ±30–50% uncertainty from the tail.
 - **Next:** consolidate I into `src/` and a notebook (reproduce CRPS 1.0571), then the one-time holdout confirmation
   (Jan 2024 – Aug 2026, 2026 separately), then expected cost by profile with CIs.
+
+## 2026-12-02 Q3: Drop unknown-size reports from training? (exploratory)
+- **Question (user):** should the 139 unknown-size reports (dollar calibration 3.15, dollar-noise diagnostics) be
+  removed and the model refitted?
+- **Data:** 4,680 reports 1990–2023, same folds; holdout not used. Script `results/step_runs/q3_check_unknown_size.py`.
+- **Who they are:** 137 "Unknown bird" with no size recorded and 2 "Unknown bird or bat", 2000–2023; 3.0% of reports,
+  0.7% of cost; mass classes and operators spread like the rest. OOF mean log residual −0.03 (log mean right), residual
+  SD 1.69 (below the class SDs 1.84–2.15): the ×3 dollar over-prediction comes from a thinner right tail than their
+  class's, on a segment holding 0.7% of cost.
+- **Refit without them (K), scored on the 4,541 known-size reports vs I trained on all:** CRPS +0.06% [−0.04, +0.16];
+  dollar calibration 1.003 → 1.039; by class 1.11 / 1.20 / 1.15 / 0.94 → 1.11 / 1.17 / 1.15 / 1.00; by phase unchanged
+  (approach 1.28 → 1.30, en route 1.77 → 1.76); Gini 0.730 → 0.732. Full-fit coefficients: median |Δ| 0.017 on the log
+  scale, max 0.34 (unknown phase | class 1, 10 reports); τ̂ unchanged.
+- **Answer:** dropping them changes nothing for the other reports; they have their own size level, so they barely
+  influence the rest of the model.
+- **Decision:** pending (recommendation: keep them in training; leave unknown-size profiles out of the
+  expected-cost-by-profile output, because they are not actionable and their dollar mean is over-predicted).
