@@ -681,3 +681,20 @@
   intervals; phase and season keep their direction but are not significant on eight months; the "unknown" effects
   behave like reporting artefacts. 2026 is now used.
 - **Decision:** Q2 closed (user asked to finish Q2, 2026-11-28).
+
+## 2026-12-02 Q3 protocol approved: what drives repair cost of a damaging strike?
+- **Structure check (from the proposal session, 2026-11-28; no cost-by-covariate tables):** 5,396 costed airplane
+  reports 1990–2025 (1.6% of all, 24.6% of damaging; 110–240 a year), no zero costs; 65 in Jan–Aug 2026. Business and
+  private owners report a cost for 37.9% of their damaging strikes, other operators for 17.5%. Costed reports by damage
+  level: minor 2,102, substantial 1,668, undetermined 1,560, destroyed 37.
+- **Protocol:** see the project `CLAUDE.md` (Q3). Severity model of log `cost_repairs_infl_adj` given a reported cost;
+  build on 1990–2023, confirm once on January 2024 – August 2026. 5-fold GroupKFold by airport; primary metric mean
+  CRPS of the log-cost predictive distribution; paired bootstrap over airport groups, Holm within a round; effects as
+  cost multipliers, confirmatory from the frozen specification refitted on the holdout (BH across factors).
+- **Decisions (user):** expected annual loss per airport dropped from the README plan (cost reporting is selected on
+  operator type, so it would mostly measure general-aviation share and reporting propensity); holdout 2024–2026 kept.
+- **Amendments to the first proposal (Claude, accepted by the user):** primary metric CRPS instead of RMSE of log cost
+  (RMSE ignores the predicted spread, which the dollar-scale mean depends on, and would force a metric switch if a
+  heteroscedastic model or GBM is compared later); holdout ends August 2026 (September onward incomplete), with 2026
+  calibration checked separately because costs may be entered with a lag; operator type is a covariate; post-outcome
+  fields listed as excluded predictors; the EDA checks for a residual cost trend within 1990–2023.

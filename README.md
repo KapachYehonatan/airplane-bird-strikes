@@ -104,7 +104,7 @@ From [07_damage_model](notebooks/07_damage_model.ipynb) (98,061 airplane strike 
 1. **EDA and data quality:** seasonality, time of day, altitude profile and top species, with an open look at reporting bias.
 2. **Fair airport ranking:** ✅ done, as a random-walk empirical-Bayes model of strikes per operation with a 1-year-ahead forecast (see above).
 3. **What causes damage?** ✅ done, as a logistic mixed model with species and operator effects (see above).
-4. **Cost modeling:** repair costs are heavy-tailed, so a log-normal or Tweedie model, used to estimate expected annual loss per airport.
+4. **Cost modeling:** a severity model of log repair cost given a reported cost (what drives the cost of a damaging strike). Expected annual loss per airport was dropped: cost reporting depends strongly on operator type (38% of business and private damaging strikes are costed vs 18% for airlines).
 5. **Quasi-experiments:**
    - Interrupted time series: did reporting jump after the "Miracle on the Hudson" landing in January 2009?
    - COVID as a natural experiment: when traffic fell by about 60% in 2020, did the strike rate per flight change?

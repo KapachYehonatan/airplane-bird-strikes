@@ -38,6 +38,11 @@
 - **Q2 outcome:** any damage (`damage_level` minor, substantial, destroyed or undetermined) vs none.
 - **Q2 dependence:** reports cluster by airport (1,703, median 3 reports; 23% have no airport, mostly en route),
   species (701) and operator (359).
+- **Q3 unit:** airplane strike report with a reported repair cost (> 0; FAA inflation-adjusted to 2026
+  dollars). 1990–2025: 5,396 costed reports (1.6% of all, 24.6% of damaging; 110–240 a year), no zero costs; 2026: 65.
+- **Q3 cost reporting is selected:** business and private owners report a cost for 37.9% of their damaging strikes,
+  other operators (airlines) for 17.5%; business/private supply 51–61% of costed reports in every decade while having
+  35% of damaging strikes. Costed reports: minor 2,102, substantial 1,668, undetermined 1,560, destroyed 37.
 - **Q2 covariate completeness** (training, damage known): size missing 20%, phase 20%, height 37%, time of day 25%,
   speed 61% (not used), species unidentified 47%; aircraft mass and engines < 1%.
 
@@ -130,6 +135,49 @@
   inspected, EDA 02). If that selection also depends on a factor (e.g. airborne strikes reported mainly when damage is
   found), its odds ratio is biased.
 
+### Q3 How costly is a damaging strike, and what drives repair cost? (approved 2026-12-02)
+- **Type:** inference and prediction of repair cost given a costed strike (a severity model). Association, not causal
+  effect. **Not** expected annual loss per airport (README plan, dropped by the user 2026-12-02): costs are reported
+  for 17.5% of airline damaging strikes vs 37.9% for business and private owners, so a per-airport loss would mostly
+  measure an airport's general-aviation share and cost-reporting propensity. Why: the severity question can be
+  answered within the costed reports; the loss question cannot without untestable assumptions. A frequency × damage ×
+  severity summary by strike profile (Q1 × Q2 × Q3) may be reported at the end, descriptive and caveated.
+- **Outcome:** log of `cost_repairs_infl_adj` (repair cost only; `cost_other*` is a different mechanism). Why: the cost
+  is heavy-tailed (top 1% of costed strikes hold about half of total cost, EDA 03); dollar-scale means are
+  back-transformed from the predictive distribution ($\exp(\mu + \sigma^2/2)$ or a smearing correction).
+- **Not predictors (post-outcome, recorded with or after the cost):** damage level, `dam_*`, ingestion flags, `aos`,
+  `cost_other*`, `effect`, remains handling, reporter. **Operator type is a covariate:** it drives cost (aircraft type)
+  and is the observed selection variable.
+- **Data split:** EDA and model building on costed airplane reports 1990–2023 (about 4,650); **holdout: costed reports
+  January 2024 – August 2026** (about 340), used once at the end. September 2026 onward is excluded (incomplete, as in
+  Q2). Why: time-based, and the cost outcome of 2024–2026 has never been modelled (Q1 and Q2 used those years for counts
+  and damage, not cost; the original EDA showed only aggregate cost shares including 2024–25).
+- **Holdout limits (pre-stated):** costs may be entered with a lag (65 costed reports in Jan–Aug 2026, about 100 a year
+  vs 110–240 before), so 2026 calibration is checked separately from 2024–25. About 340 reports give a usable
+  out-of-time prediction check but little power for effects: a non-significant refit effect is not evidence of
+  non-replication.
+- **CV:** 5-fold GroupKFold by airport (reports without an airport as their own groups), seed 42; every data-dependent
+  step inside the folds.
+- **Primary metric:** mean CRPS of the out-of-fold predictive distribution of log cost (lower is better; closed form for
+  Gaussian predictive distributions, sample-based energy form otherwise). Why: proper, scores the predicted spread that
+  the dollar-scale mean depends on, robust to outliers, and stays valid if the model class changes (as in Q1).
+  Secondary: RMSE and R² of log cost; median absolute log error; dollar-scale calibration (Σ predicted mean cost /
+  Σ observed) overall and by decile; 95% interval coverage.
+- **Comparing models:** paired bootstrap over airport groups of the per-report CRPS difference (B = 10,000, seed 42);
+  95% percentile CI; two-sided p; Holm across candidates when a round has several.
+- **Model building:** start with the mean log cost (no-skill) and a linear model on log cost with the Q2 strike
+  characteristics plus era and operator type; scale with evidence (random effects for species and operator,
+  heteroscedastic variance, interactions, a GBM as the flexible benchmark). The EDA checks whether cost in 2026 dollars
+  still trends within 1990–2023, because the holdout forecast carries the last era's level forward.
+- **Effects:** multiplicative effects on cost (exp of coefficients) with SEs clustered by airport; exploratory on
+  1990–2023, confirmatory from the frozen specification refitted on the holdout; Benjamini–Hochberg FDR (q < 0.05)
+  across the factor-level tests.
+- **Decisions:** no fixed thresholds, δ or stopping rule; each step judged from the evidence.
+- **Goal (judged):** a calibrated severity model (log-scale and dollar-scale) with interpretable cost multipliers per
+  factor, whose out-of-time accuracy on the holdout is close to the CV estimate.
+- **Key limitation:** cost reporting is selected on operator type and probably on cost itself (expensive events are
+  more likely to be costed), so effects describe reported costs.
+
 ## Current state
 
 ### Q1 (closed 2026-11-28)
@@ -183,7 +231,12 @@
   Species and operator effects are exploratory (identification and reporting are selected by damage).
 - **Code:** step and diagnostics scripts as run in `results/step_runs/` (`q2_*`).
 - **Model search:** stopped 2026-11-28 (nothing left to improve meaningfully; see log).
-- **Next question:** Q3, cost modelling (protocol proposed).
+- **Next question:** Q3, cost modelling (protocol approved 2026-12-02).
+
+### Q3
+- **Protocol:** approved 2026-12-02 (with amendments: CRPS primary, holdout to Aug 2026, operator type
+  as covariate, post-outcome exclusions listed).
+- **Next:** EDA on costed airplane reports 1990–2023.
 
 ## Conventions
 - **Environment:** project `.venv`; Jupyter kernel `bird-strike-risk`. Install anything into `.venv` only,
