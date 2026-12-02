@@ -4,6 +4,7 @@ Usage:
     python src/render_summary.py                  # writes results/executive_summary.html
     python src/render_summary.py --fragment OUT   # writes only title, style and body (for a hosted page), links as text
 """
+import base64
 import re
 import sys
 from pathlib import Path
@@ -43,6 +44,9 @@ tr:last-child td { border-bottom: none; }
 h2:first-of-type + ul { background: var(--soft); border-left: 3px solid var(--accent); padding: 12px 16px 12px 34px; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
+h3 { font-size: 15px; margin: 18px 0 4px; }
+img { display: block; max-width: 100%; height: auto; margin: 14px 0 4px; border-radius: 4px; }
+p:has(> img) + p { color: var(--muted); font-size: 13px; }
 main > p:last-child { margin-top: 28px; color: var(--muted); font-size: 13px; }
 @media (max-width: 600px) {
   h1 { font-size: 24px; }
@@ -55,7 +59,9 @@ main > p:last-child { margin-top: 28px; color: var(--muted); font-size: 13px; }
   main { max-width: none; padding: 0; }
   h1 { font-size: 18pt; }
   h2 { font-size: 12pt; margin-top: 16px; break-after: avoid; }
-  table { font-size: 9pt; break-inside: avoid; }
+  table, img { break-inside: avoid; }
+  table { font-size: 9pt; }
+  img { max-height: 90mm; width: auto; }
   a { color: inherit; }
 }
 """
@@ -77,8 +83,14 @@ def align_headers(table):
     return re.sub(r"<th>", lambda m: '<th class="num">' if next(headers) else "<th>", table)
 
 
+def embed_image(match):
+    """Replace an image path (relative to the report) with a base64 data URI, so the page is self-contained."""
+    data = base64.b64encode((SOURCE.parent / match.group(1)).read_bytes()).decode("ascii")
+    return f'src="data:image/png;base64,{data}"'
+
+
 def render_body(markdown_text):
-    """Convert the Markdown report to HTML with numeric table columns right-aligned and tables in scroll wrappers.
+    """Convert the Markdown report to HTML: numeric table columns right-aligned, tables in scroll wrappers, images embedded.
 
     Args:
         markdown_text: The report in Markdown (with pipe tables).
@@ -91,6 +103,7 @@ def render_body(markdown_text):
     body = re.sub(r"<tr>.*?</tr>", lambda m: mark_numeric(m.group(0)), body, flags=re.S)
     body = re.sub(r"<table>.*?</table>", lambda m: '<div class="scroll">' + align_headers(m.group(0)) + "</div>",
                   body, flags=re.S)
+    body = re.sub(r'src="([^"]+\.png)"', embed_image, body)
     return body
 
 
