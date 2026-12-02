@@ -1183,5 +1183,5 @@
   scale, max 0.34 (unknown phase | class 1, 10 reports); τ̂ unchanged.
 - **Answer:** dropping them changes nothing for the other reports; they have their own size level, so they barely
   influence the rest of the model.
-- **Decision:** pending (recommendation: keep them in training; leave unknown-size profiles out of the
-  expected-cost-by-profile output, because they are not actionable and their dollar mean is over-predicted).
+- **Decision:** keep them in training; leave unknown-size profiles out of the expected-cost-by-profile output, because
+  they are not actionable and their dollar mean is over-predicted (user, 2026-12-02).

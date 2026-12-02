@@ -264,8 +264,9 @@
      the model: approach 0.81–1.24, en route 0.56–1.54); airport-group bootstrap CIs of dollar calibration can be too
      narrow in small segments. Approach 1.29, en route 1.76, business 1.35 are nominal only (p 0.017–0.032; BH: none
      of 29 segments).
-  2. Unknown animal size (139 reports): dollar calibration 3.15 (simulated range 0.51–2.17, p = 0.001): flag or exclude
-     unknown-size profiles in the output.
+  2. Unknown animal size (139 reports, 0.7% of cost): dollar calibration 3.15 (simulated range 0.51–2.17, p = 0.001),
+     log mean right, thinner tail than their class. Kept in training (dropping them changes nothing for the rest: CRPS
+     +0.06% [−0.04, +0.16]); unknown-size profiles are left out of the profile output (user, 2026-12-02).
   3. Headroom ≤ 0.44% CRPS (CatBoost with extra features); no remaining mean interaction (p ≥ 0.29); no drift;
      airport, month ≈ 0.
 - **Tried, not adopted:** Step 4, spread model by phase and mass class on A: CRPS −0.04% [−0.14, +0.07], phase dollar
